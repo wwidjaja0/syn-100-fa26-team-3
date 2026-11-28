@@ -38,6 +38,17 @@ func fly(item: ItemData, from: Vector2, now: float) -> void:
 	_flights.append([item, from, now])
 
 
+## an item with this id in the bar, on the cursor or still flying in
+func carrying(id: String) -> bool:
+	for it: ItemData in InventoryManager.inventory.items:
+		if it.id == id:
+			return true
+	for f in _flights:
+		if f[0].id == id:
+			return true
+	return false
+
+
 func flying() -> bool:
 	return not _flights.is_empty()
 

@@ -75,6 +75,8 @@ func label_for(group: String, held: ItemData) -> String:
 		name = _main.salt_bag.label()
 	elif group == "instruments":
 		name = _main.climate.label()
+	if held != null and group == "salt" and held.id == "salt":
+		return "PUT THE SALT BACK"
 	if held != null and name != "":
 		return "USE %s ON %s" % [held.name, name]
 	return name
@@ -141,6 +143,9 @@ func use_item(item: ItemData, group: String) -> bool:
 		return true
 	if group in ["tank", "tank_gauges"]:
 		_main.tank_view.enter(_main.clock)     # items go in the close-up's slots
+		return true
+	if group == "salt" and item.id == "salt":
+		_main.salt_bag.put_back(item)
 		return true
 	return false
 

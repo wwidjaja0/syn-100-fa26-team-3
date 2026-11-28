@@ -59,7 +59,7 @@ order every frame, and routes input. Each part is one file with one job.
 | `room/leak.gd` | The hole under the window: the sandbag that belongs in it (starts thrown up on the pile), the stream and the puddle while it's open | `state()` ("open", "bag", "filter"), `leaking()`, `plug()`, `make_way()`, `level` |
 | `room/water_filter.gd` | The UV purifier under the window and the rain catcher on the sill that feeds it: runs while the shutters are open and it rains, fills the jerrycan, taken as PURE WATER | `blocked()`, `running()`, `fill`, `click()`, `click_jug()`, `return_jug()` |
 | `room/cabin_climate.gd` | The cabin's temperature and humidity (toward the outside air with the shutters open, back to its own shut), and the gauges above the workbench that show them | `temp`, `humid`, `label()`, `update(delta)` |
-| `room/salt_bag.gd` | The open sack of reef salt mix: caking with humidity and warmth, a scoop of REEF SALT per click (carrying its `cake`) | `cake`, `rate()`, `label()`, `click()` |
+| `room/salt_bag.gd` | The open sack of reef salt mix: caking with humidity and warmth, a scoop of REEF SALT per click (carrying its `cake`), one scoop out at a time, put back by using it on the sack | `cake`, `rate()`, `label()`, `scooped()`, `click()`, `put_back()` |
 | `room/pendant.gd` | The hanging lamp's pull chain: lights out, a fade, `GameState.advance_day()`, the morning; not while the hole leaks | `pull()`, `busy()`, `blackout()`, `card()` |
 | `room/ambience.gd` | Things that move on their own: storm sky, PA status light, lantern, the battery dock's green light (blinks while charging, solid when full, flag `battery_charged`) and the radio's red one | |
 | `room/room_camera.gd` | Edge panning, pixel snapping, blending into close-up views | `x`, `push`, `cam_px` |
@@ -71,7 +71,7 @@ order every frame, and routes input. Each part is one file with one job.
 | `crafting/crafting.gd` | **The crafting rules** (`main.workbench`): one plus one in two slots, `RECIPES`, making the result, results that need time (caked salt dissolving) | `SLOTS`, `slots`, `slot_at(p)`, `result()`, `ready_frames(out)`, `craft(from)`, signals `changed`, `crafted` |
 | `views/tank_view.gd` | Close-up of the reef tank, framed left of centre to leave room for its panel; first visit plays `interactions.inspect_tank()` | signal `clicked` |
 | `tank/tank_panel.gd` | The tank close-up's panel (`main.tank_panel`): live readings with safe bands, and item slots that take anything | `readings`, `live_value(i)`, `contents`, `click(p, held)`, `slot_rect(i)`, signal `changed` |
-| `tank/tank_water.gd` | The saltwater reef's water: warm air warms it; evaporation drops the level, raises the salinity and lets pH and oxygen drift back; PURE WATER in a slot tops it off, SALTWATER does a water change; either sends the jerrycan back | `litres()`, `top_off()`, `water_change()`, `update(delta)` |
+| `tank/tank_water.gd` | The saltwater reef's water: warm air warms it; evaporation drops the level, raises the salinity and lets pH and oxygen drift back; PURE WATER in a slot tops it off, SALTWATER does a water change; either sends the jerrycan back (with what didn't fit); a full tank hands the pure water back | `litres()`, `top_off()`, `water_change()`, `update(delta)` |
 | `radio/radio_repair.gd` | The radio close-up's slots for its missing parts (`main.radio_repair`); filling them all sets `radio_fixed` | `SLOTS`, `filled`, `showing()`, `slot_rect(id)`, `click(p, held)`, signal `changed` |
 | `ui/overlay.gd` | Draws all UI; gets every click first; owns the open panel | `panel`, `open_panel`, `close_panel`, `handle_click`, `over_ui` |
 | `ui/inventory_bar.gd` | The slots along the bottom, the held item, items flying in, dragging | `held`, `fly`, `has_room`, `click`, `drag_released(p)` |
@@ -255,7 +255,8 @@ its header). The readings are water temperature, pH, oxygen, salinity and water 
 and pulls pH and oxygen back toward where the cabin's air holds them (`PH_CABIN`, `OXYGEN_CABIN`), so a water change
 only buys time. PURE WATER in a slot is a top-off (level up, salinity down, nothing for pH); SALTWATER is a water
 change, the canon fix (salinity and temperature mixed by volume, pH and oxygen `CHANGE_SHARE` of the way to new
-seawater's). Either sends the empty jerrycan back under the purifier. Rates are first guesses, to be balanced with
+seawater's). Either sends the jerrycan back under the purifier, with whatever didn't fit still
+in it; pure water on a tank already full is handed back to the inventory instead. Rates are first guesses, to be balanced with
 the rest of the tank's chemistry (issue #35).
 
 ## The leak, the purifier, the salt and the day

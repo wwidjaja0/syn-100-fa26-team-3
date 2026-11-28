@@ -13,7 +13,8 @@ extends Node
 ## and no buffer, so it doesn't fix a reef's pH by itself. Clicking the full jerrycan gives the player
 ## PURE WATER (items/pure_water.tres): poured into the tank it tops the water level back up
 ## (tank/tank_water.gd); with REEF SALT on the workbench it makes SALTWATER (crafting/crafting.gd). The
-## jerrycan is gone from the floor until it comes back empty (return_jug()).
+## jerrycan is gone from the floor until it comes back (return_jug()), with whatever didn't fit in
+## the tank still in it.
 
 const MIN_RAIN := 0.05                  # less rain than this and the gutter stays dry
 const OPEN_ENOUGH := 0.6                # shutters.value at which the window counts as open
@@ -115,10 +116,10 @@ func click_jug() -> void:
 	fill = 0.0
 
 
-## the empty jerrycan is back under the tube (its water went into the tank)
-func return_jug() -> void:
+## the jerrycan is back under the tube, its water gone into the tank, or left (0..1) of it still in it
+func return_jug(left := 0.0) -> void:
 	jug_here = true
-	fill = 0.0
+	fill = clampf(left, 0.0, 1.0)
 	_main.picker.groups["jug"].visible = true
 
 

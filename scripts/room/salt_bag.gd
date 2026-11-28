@@ -10,7 +10,9 @@ extends Node
 ##
 ## Clicking the sack scoops out REEF SALT (items/salt.tres), carrying how caked it was (ItemData meta
 ## "cake"; CAKED REEF SALT past crafting.gd's CAKED_AT). Caked salt still works, but dissolves slowly
-## into SALTWATER (crafting/crafting.gd). The sack doesn't run out.
+## into SALTWATER (crafting/crafting.gd). The sack doesn't run out, but it is one scoop at a time:
+## while a scoop is in the inventory, on the workbench or in a tank slot, the sack gives no more
+## (scooped()). Using the scoop on the sack puts it back (put_back()).
 
 const CAKE_FROM := 0.5                  # relative humidity where the mix starts pulling in water
 const CAKE_SECONDS := 240.0             # caking solid in saturated air at TEMP_REF
@@ -64,9 +66,22 @@ func label() -> String:
 	return "REEF SALT MIX"
 
 
-## a click on the sack: a scoop of salt into the inventory
+## a scoop is out of the sack: in the inventory (or flying in), on the workbench, or in a tank slot
+func scooped() -> bool:
+	if _main.ui.inventory.carrying("salt"):
+		return true
+	for it in _main.workbench.slots + _main.tank_panel.contents:
+		if it != null and it.id == "salt":
+			return true
+	return false
+
+
+## a click on the sack: a scoop of salt into the inventory, one at a time
 func click() -> void:
 	var bar = _main.ui.inventory
+	if scooped():
+		_main.interactions.say("salt_have_some")
+		return
 	if not bar.has_room():
 		return
 	var item: ItemData = InventoryManager.get_item("salt").duplicate()
@@ -81,3 +96,9 @@ func click() -> void:
 		_main.interactions.say("salt_caked")
 	else:
 		_main.interactions.say("salt_scoop")
+
+
+## the scoop used on the sack: it goes back in (the sack's caking is the sack's, so nothing else changes)
+func put_back(item: ItemData) -> void:
+	InventoryManager.remove_item(item)
+	UiSounds.play("pick")

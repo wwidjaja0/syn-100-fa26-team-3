@@ -62,12 +62,14 @@ What's in the room so far:
   storm blows in across the sill and runs off into it. It runs while they're open and it's raining (its UV window
   glows), filtering the rain (sediment, carbon, UV-C) into a jerrycan beside it (`scripts/room/water_filter.gd`).
   Click the full jerrycan to take PURE WATER.
-- **Reef salt:** an open sack right of the supply cabinet; click it for a scoop of REEF SALT. It cakes in damp, warm
+- **Reef salt:** an open sack right of the supply cabinet; click it for a scoop of REEF SALT (one scoop out at a time;
+  use the scoop on the sack to put it back). It cakes in damp, warm
   air (`scripts/room/salt_bag.gd`); the gauges above the workbench show the cabin's humidity and temperature
   (`scripts/room/cabin_climate.gd`, hover them for the numbers). Caked salt still works but dissolves slowly.
 - **The reef's water** (`scripts/tank/tank_water.gd`): it evaporates, faster when warm and dry, so the level drops
   and the salinity climbs, and the pH and oxygen drift back toward where the cabin's air holds them. In the tank's
-  slots, PURE WATER tops the level back up; SALTWATER (pure water + reef salt on the workbench) is a water change
+  slots, PURE WATER tops the level back up (what doesn't fit stays in the jerrycan; a full tank hands
+  it back); SALTWATER (pure water + reef salt on the workbench) is a water change
   that brings the pH and oxygen up, for a while. A warmer cabin (shutters open in hot weather) warms the tank.
 - **Day and temperature** (top left): the day, and the temperature outside with the weather (orange when it's
   hotter outside than the tank, so an open window will warm it).

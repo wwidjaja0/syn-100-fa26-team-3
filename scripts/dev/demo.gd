@@ -227,10 +227,17 @@ const STEPS := [
   # the saltwater poured into the tank: a water change; the tank panel's five readings
   [2440, "pour", "saltwater"], [2470, "look", -4.2], [2480, "hover", "tank"], [2490, "click"], [2530, "shot", "89_tank_panel"],
   [2531, "point", Vector2(20, 12)], [2532, "click"],
+  # pure water on a tank already full: not poured, the jerrycan comes back to the inventory
+  [2535, "clear_inv"], [2536, "give", "pure_water"], [2537, "tank_level", 100.0], [2538, "pour", "pure_water"],
+  [2550, "log"], [2551, "shot", "90_full_tank_hands_back"],
+  # one scoop of salt out at a time, and the scoop put back in the sack
+  [2552, "salt_cake", 0.0], [2553, "look", 3.0], [2563, "hover", "salt"], [2570, "click"], [2585, "click"],
+  [2600, "log"], [2601, "hold_id", "salt"], [2603, "hover", "salt"], [2612, "shot", "91_put_salt_back"],
+  [2613, "click"], [2625, "log"],
   # lights out at the hanging lamp's pull chain: dark, the DAY 2 card, the morning
-  [2580, "look", 2.0], [2590, "hover", "pendant"], [2605, "shot", "78_hover_pull_chain"],
-  [2606, "click"], [2615, "shot", "79_lights_out"], [2675, "shot", "80_day_card"], [2755, "shot", "81_next_morning"],
-  [2756, "quit"],
+  [2660, "look", 2.0], [2670, "hover", "pendant"], [2685, "shot", "78_hover_pull_chain"],
+  [2686, "click"], [2695, "shot", "79_lights_out"], [2755, "shot", "80_day_card"], [2835, "shot", "81_next_morning"],
+  [2836, "quit"],
 ]
 
 
@@ -337,6 +344,14 @@ func _do(s: Array, out: String) -> void:
 					main.tank_panel.contents[0] = it
 					main.tank_panel.changed.emit()
 					break
+		"give":                          # an item straight into the inventory
+			InventoryManager.add_item(InventoryManager.get_item(s[2]).duplicate())
+		"tank_level":                    # set the tank's water level, %
+			main.tank_panel.readings[main.tank_water.LEVEL].value = s[2]
+		"log":                           # print what the inventory, jerrycan and tank hold
+			print("demo log @%d: inv=%s jug_here=%s fill=%.2f level=%.1f" % [main.clock,
+				InventoryManager.inventory.items.map(func(it): return it.id), main.water_filter.jug_here,
+				main.water_filter.fill, main.tank_panel.readings[main.tank_water.LEVEL].value])
 		"clear_inv":                     # empty the inventory bar
 			main.ui.inventory.held = null
 			InventoryManager.clear()

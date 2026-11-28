@@ -18,7 +18,8 @@ extends Node
 ##     canon fix: JUG_LITRES of old water out, the same of new seawater in, at 35 ppt and pH 8.2 with
 ##     oxygen in it. Salinity and temperature mix by volume. pH and oxygen move CHANGE_SHARE of the way:
 ##     more than a real 20 L change in a 260 L tank would (about 8 %), so it shows within a few jugs.
-## Either way the empty jerrycan goes back under the purifier.
+## Either way the jerrycan goes back under the purifier, with what didn't fit still in it. Pure water
+## on a tank already at the line isn't poured at all: the jerrycan goes back into the inventory.
 
 const TEMP := 0                         # rows of tank_panel.gd's readings
 const PH := 1
@@ -38,6 +39,7 @@ const EVAP_SPAN := 10.0
 const DAY_SECONDS := 720.0              # the play time a day's rates are spread over (12 min)
 const NIGHT_SHARE := 0.4                # lights out to morning (pendant.gd) evaporates this much of a day's
 const MIN_LEVEL := 60.0                 # % the water can't evaporate below (weeks of neglect)
+const FULL_MARGIN := 0.5                # litres short of full that still counts as full
 const DRIFT_LITRES := 3.0               # evaporating this much takes pH and oxygen ~63 % back
 const PH_CABIN := 7.74                  # where the cabin's air holds the pH...
 const OXYGEN_CABIN := 3.6               # ...and the oxygen, mg/L
@@ -104,21 +106,29 @@ func _on_slots_changed() -> void:
 		if item == null or not item.id in ["pure_water", "saltwater"]:
 			continue
 		panel.contents[i] = null
-		if item.id == "pure_water":
-			top_off()
-		else:
+		if item.id == "saltwater":
 			water_change()
-		_main.water_filter.return_jug()
+			_main.water_filter.return_jug()
+		elif room() < FULL_MARGIN:          # full already: hand the jerrycan back, still full
+			_main.ui.inventory.fly(item, panel.slot_rect(i).get_center(), _main.clock)
+			UiSounds.play("back")
+			_main.interactions.say("tank_full")
+		else:
+			var add := top_off()
+			_main.water_filter.return_jug((JUG_LITRES - add) / JUG_LITRES)
 
 
-## PURE WATER: back up toward full (any extra spills), the salt spread through more water
-func top_off() -> void:
+## litres the tank is short of full
+func room() -> float:
+	return FULL_LITRES - litres()
+
+
+## PURE WATER: back up toward full, the salt spread through more water. Returns the litres poured
+## (what's left stays in the jerrycan).
+func top_off() -> float:
 	var r: Array = _main.tank_panel.readings
 	var v := litres()
-	var add := minf(JUG_LITRES, FULL_LITRES - v)
-	if add <= 0.0:
-		_main.interactions.say("tank_full")
-		return
+	var add := minf(JUG_LITRES, room())
 	var f := add / (v + add)
 	r[SALINITY].value *= v / (v + add)
 	r[TEMP].value += (_main.climate.temp - r[TEMP].value) * f
@@ -126,6 +136,7 @@ func top_off() -> void:
 	r[PH].value -= PURE_PH_DROP * add / JUG_LITRES
 	r[LEVEL].value = (v + add) / FULL_LITRES * 100.0
 	_main.interactions.say("tank_top_off")
+	return add
 
 
 ## SALTWATER: a water change, the level unchanged

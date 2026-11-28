@@ -210,6 +210,15 @@
         "THE CARBONATES ARE WHAT HOLD THE PH UP. MIXED INTO PURE WATER ON THE BENCH, THAT'S NEW SEAWATER FOR A WATER CHANGE."
       ]
     },
+    "salt_have_some": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "REEF SALT",
+      "repeatable": true,
+      "lines": [
+        "I'VE ALREADY GOT A SCOOP OUT. NO SENSE LEAVING MORE OF IT OUT IN THIS DAMP. I CAN PUT IT BACK IF I DON'T NEED IT."
+      ]
+    },
     "salt_caked": {
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
@@ -246,7 +255,7 @@
       "title": "TOP-OFF",
       "repeatable": true,
       "lines": [
-        "IT'S ALREADY FULL TO THE LINE. IT WOULD JUST SPILL."
+        "IT'S ALREADY FULL TO THE LINE. IT WOULD JUST SPILL. I'LL KEEP THE JERRYCAN FOR WHEN SOME HAS EVAPORATED."
       ]
     },
     "bed_leaking": {
