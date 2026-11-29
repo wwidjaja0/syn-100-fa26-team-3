@@ -13,6 +13,14 @@
     "aqua_beacon": {
       "name": "K6-AQUA",
       "voice": {"wave": "square", "duty": 0.125, "pitch": 523, "jitter": 0, "length": 0.03, "noise": 0.1, "crush": 4, "loudness": 0.13}
+    },
+    "cabin_9": {
+      "name": "CABIN 9",
+      "voice": {"wave": "square", "duty": 0.5, "pitch": 220, "jitter": 2, "length": 0.05, "noise": 0.2, "crush": 3, "loudness": 0.16}
+    },
+    "harbor": {
+      "name": "HARBORMASTER",
+      "voice": {"wave": "square", "duty": 0.25, "pitch": 165, "jitter": 1, "length": 0.05, "noise": 0.15, "crush": 3, "loudness": 0.17}
     }
   },
   "dialogues": {
@@ -79,10 +87,12 @@
     "inspect_lantern": {
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL LANTERN",
+      "title": "PRESSURE LANTERN",
       "once_flag": "dlg_inspect_lantern_seen",
       "lines": [
-        "OIL LANTERN. BURNING LOW TO SAVE FUEL."
+        "THE PRESSURE LANTERN, ROARING AWAY ON THE CRATES. BRIGHT AS A FLOODLIGHT.",
+        "IT BURNS LIKE A LITTLE FURNACE, TOO: AS MUCH HEAT AS SEVEN PEOPLE, RIGHT NEXT TO THE TANK.",
+        "THE PENDANT LIGHT'S ALREADY ON. I DON'T NEED THIS. I COULD PUT IT OUT."
       ]
     },
     "inspect_instruments": {
@@ -298,6 +308,260 @@
         "PH: 7.74. THE OCEANS WERE ABOUT 8.2 BEFORE WE STARTED BURNING COAL. CO2 MAKES SEAWATER MORE ACIDIC.",
         "ACIDIC WATER EATS AT SHELLS AND SKELETONS. THE CORALS CAN'T REBUILD FAST ENOUGH.",
         "OXYGEN: 3.6 MG/L. WARMER WATER HOLDS LESS OF IT. BELOW 2, NOTHING IN THERE MAKES IT."
+      ]
+    },
+    "inspect_feeder": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AUTO-FEEDER",
+      "once_flag": "dlg_inspect_feeder_seen",
+      "lines": [
+        "AN AUTO-FEEDER ON THE HOOD, SET TO FOUR TIMES A DAY.",
+        "THE FISH CAN'T EAT HALF OF IT. THE REST SINKS AND ROTS ON THE SAND, AND THE BACTERIA BREAKING IT DOWN ARE USING UP THE OXYGEN.",
+        "SAME AS FERTILIZER WASHING DOWN A RIVER INTO THE SEA. I COULD TURN IT DOWN."
+      ]
+    },
+    "feeder_down": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AUTO-FEEDER",
+      "once_flag": "dlg_feeder_down_seen",
+      "lines": [
+        "ONCE A DAY NOW. THEY'LL EAT ALL OF THAT.",
+        "WHAT'S ALREADY ROTTING DOWN THERE WILL TAKE A DAY OR TWO TO CLEAR. THE OXYGEN SHOULD COME BACK AS IT DOES."
+      ]
+    },
+    "feeder_is_low": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AUTO-FEEDER",
+      "repeatable": true,
+      "lines": [
+        "ONCE A DAY. LESS GOING IN, LESS ROTTING."
+      ]
+    },
+    "lantern_out": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "PRESSURE LANTERN",
+      "once_flag": "dlg_lantern_out_seen",
+      "lines": [
+        "OUT. THE HISSING STOPS.",
+        "THAT WAS A FIRE I'VE BEEN BURNING ALL DAY FOR LIGHT I DIDN'T NEED. THE CABIN SHOULD COOL A FEW DEGREES, AND THE TANK WITH IT."
+      ]
+    },
+    "lantern_is_out": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "PRESSURE LANTERN",
+      "repeatable": true,
+      "lines": [
+        "IT STAYS OUT. LESS FUEL BURNED, LESS HEAT."
+      ]
+    },
+    "inspect_kelp": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "KELP",
+      "once_flag": "dlg_inspect_kelp_seen",
+      "lines": [
+        "THE KELP'S GONE BROWN AND IT'S FALLING APART. IT'S A COLD-WATER SEAWEED: IT CAN'T TAKE 31 DEGREES.",
+        "AND AS IT ROTS IT EATS OXYGEN TOO. SOMETHING THAT LIKES THE HEAT WOULD DO BETTER IN HERE."
+      ]
+    },
+    "lettuce_planted": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "SEA LETTUCE",
+      "once_flag": "dlg_lettuce_planted_seen",
+      "lines": [
+        "SEA LETTUCE, IN PLACE OF THE DEAD KELP. IT LIKES IT WARM.",
+        "WHILE IT GROWS IT PULLS CO2 OUT OF THE WATER, SO THE PH COMES UP, AND IT SOAKS UP SOME OF WHAT'S ROTTING."
+      ]
+    },
+    "lettuce_failed": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "SEA LETTUCE",
+      "repeatable": true,
+      "lines": [
+        "THE SEA LETTUCE HAS GONE WHITE AND IT'S FALLING APART. IT SPORED AND DIED BACK, THE WAY THE BIG BLOOMS DO.",
+        "EVERYTHING IT SOAKED UP IS GOING RIGHT BACK INTO THE WATER."
+      ]
+    },
+    "aerator_on": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AERATOR",
+      "once_flag": "dlg_aerator_on_seen",
+      "lines": [
+        "IT'S RUNNING. THE BUBBLES STIR THE SURFACE, AND THAT'S WHERE THE OXYGEN GETS IN.",
+        "THE BATTERY WON'T LAST FOREVER, THOUGH."
+      ]
+    },
+    "aerator_failed": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AERATOR",
+      "repeatable": true,
+      "lines": [
+        "THE AERATOR'S STOPPED. THE BATTERY'S FLAT.",
+        "NO BUBBLES, AND THE OXYGEN WILL SLIDE RIGHT BACK DOWN."
+      ]
+    },
+    "aerator_no_power": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AERATOR",
+      "repeatable": true,
+      "lines": [
+        "IT NEEDS POWER. THE SPARE BATTERY IN THE DOCK WOULD RUN IT."
+      ]
+    },
+    "aerator_already": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "AERATOR",
+      "repeatable": true,
+      "lines": [
+        "ONE'S ALREADY RUNNING."
+      ]
+    },
+    "ice_in": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "ICE BOTTLE",
+      "once_flag": "dlg_ice_in_seen",
+      "lines": [
+        "A FROZEN BOTTLE, FLOATING IN THE TANK. SEALED, SO IT WON'T WATER THE SALT DOWN. THE WATER'S COOLING ALREADY.",
+        "IT'LL MELT, THOUGH. AND THERE'S NO FREEZER TO MAKE MORE."
+      ]
+    },
+    "ice_failed": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "ICE BOTTLE",
+      "repeatable": true,
+      "lines": [
+        "THE ICE HAS MELTED. THE TANK'S WARMING BACK UP."
+      ]
+    },
+    "supplies_gone": {
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "SUPPLY CABINET",
+      "repeatable": true,
+      "lines": [
+        "NONE LEFT."
+      ]
+    },
+    "report_lantern": {
+      "style": "radio",
+      "speaker": "RADIO // ALL CABINS",
+      "title": "REPORT: THE LANTERN",
+      "character": "you",
+      "lines": [
+        "ALL CABINS, THIS IS THE CABIN ON THE POINT. MY REEF TANK WAS COOKING, AND HALF THE HEAT WAS MY OWN LANTERN.",
+        "I'VE PUT IT OUT. IF YOU'RE BURNING FUEL FOR ANYTHING YOU DON'T NEED, PUT IT OUT TOO."
+      ]
+    },
+    "report_feeder": {
+      "style": "radio",
+      "speaker": "RADIO // ALL CABINS",
+      "title": "REPORT: THE FEEDER",
+      "character": "you",
+      "lines": [
+        "ALL CABINS, THIS IS THE CABIN ON THE POINT. THE OXYGEN IN MY TANK WAS CRASHING: TOO MUCH FOOD GOING IN, ROTTING ON THE BOTTOM.",
+        "I'VE CUT THE FEED. ANYONE UPRIVER SPREADING FERTILIZER OR FEED: LESS GOING IN MEANS MORE OXYGEN DOWNSTREAM."
+      ]
+    },
+    "report_ice": {
+      "style": "radio",
+      "speaker": "RADIO // ALL CABINS",
+      "title": "REPORT: ICE",
+      "character": "you",
+      "lines": [
+        "ALL CABINS, THIS IS THE CABIN ON THE POINT. I GOT MY TANK DOWN A DEGREE AND A HALF WITH A BOTTLE OF ICE.",
+        "TRY IT ON YOUR REEFS."
+      ]
+    },
+    "report_aerator": {
+      "style": "radio",
+      "speaker": "RADIO // ALL CABINS",
+      "title": "REPORT: AERATOR",
+      "character": "you",
+      "lines": [
+        "ALL CABINS, THIS IS THE CABIN ON THE POINT. BUBBLES FIXED THE OXYGEN IN MY TANK: AN AIR PUMP, A TUBE AND A BATTERY.",
+        "IT COULD WORK FOR THE BAY."
+      ]
+    },
+    "report_lettuce": {
+      "style": "radio",
+      "speaker": "RADIO // ALL CABINS",
+      "title": "REPORT: SEA LETTUCE",
+      "character": "you",
+      "lines": [
+        "ALL CABINS, THIS IS THE CABIN ON THE POINT. SEA LETTUCE IS PULLING THE CO2 OUT OF MY TANK.",
+        "GROW IT EVERYWHERE AND IT'LL FIX THE SEA."
+      ]
+    },
+    "reply_ice": {
+      "style": "radio",
+      "speaker": "RADIO // CABIN 9",
+      "title": "CABIN 9: ICE",
+      "character": "cabin_9",
+      "lines": [
+        "CABIN 9 HERE. ICE? WE'VE GOT THREE HUNDRED KILOMETRES OF REEF AND NO FREEZER FOR A HUNDRED MILES.",
+        "THE OCEAN SOAKS UP NEARLY ALL THE WORLD'S EXTRA HEAT. YOU CAN'T ICE THAT. AND I BET YOURS HAS MELTED ALREADY.",
+        {
+          "who": "you",
+          "text": "...IT HAS."
+        }
+      ]
+    },
+    "reply_aerator": {
+      "style": "radio",
+      "speaker": "RADIO // CABIN 9",
+      "title": "CABIN 9: BUBBLES",
+      "character": "cabin_9",
+      "lines": [
+        "CABIN 9. YOU CAN'T BUBBLE A WHOLE BAY. AND WHAT HAPPENS WHEN THE BATTERY DIES?",
+        "THE DEAD ZONES OUT THERE ARE BIGGER THAN SOME COUNTRIES. THEY COME FROM WHAT WASHES DOWN THE RIVERS.",
+        {
+          "who": "you",
+          "text": "THE PUMP'S ALREADY STOPPED."
+        }
+      ]
+    },
+    "reply_lettuce": {
+      "style": "radio",
+      "speaker": "RADIO // CABIN 9",
+      "title": "CABIN 9: SEAWEED",
+      "character": "cabin_9",
+      "lines": [
+        "CABIN 9. SEAWEED HELPS RIGHT AROUND THE BED, SURE. IT CAN'T SOAK UP A WHOLE OCEAN'S CO2.",
+        "AND IT DIES BACK. WHEN IT ROTS, THE CARBON GOES RIGHT BACK IN. THE ONLY WAY TO FIX THE WATER IS TO STOP PUTTING CO2 IN THE AIR."
+      ]
+    },
+    "reply_lantern": {
+      "style": "radio",
+      "speaker": "RADIO // HARBORMASTER",
+      "title": "HARBORMASTER: FUEL",
+      "character": "harbor",
+      "lines": [
+        "HARBORMASTER TO ALL CABINS. WE HEARD YOU ABOUT THE FUEL.",
+        "THE GENERATORS AND THE BURNERS ARE OFF UP AND DOWN THE COAST. THE SEA'S STILL WARMING, BUT IT'S STOPPED GETTING WORSE.",
+        "IF EVERYONE KEEPS IT UP, THE REEFS GET A CHANCE."
+      ]
+    },
+    "reply_feeder": {
+      "style": "radio",
+      "speaker": "RADIO // HARBORMASTER",
+      "title": "HARBORMASTER: THE RIVER",
+      "character": "harbor",
+      "lines": [
+        "HARBORMASTER TO ALL CABINS. THE FARMS UPRIVER CUT BACK THEIR FERTILIZER AFTER YOUR CALL.",
+        "THE FISHERMEN SAY THE WATER'S CLEARING OFF THE RIVER MOUTH. THERE'S OXYGEN IN THE BAY AGAIN."
       ]
     }
   },

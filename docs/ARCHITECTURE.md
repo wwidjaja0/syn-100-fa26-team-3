@@ -55,6 +55,7 @@ order every frame, and routes input. Each part is one file with one job.
 | `room/room_materials.gd` | Replaces the room's imported materials with the toon shader | `set_param(material, param, value)` |
 | `room/shutters.gd` | Storm shutters swing open/shut; how much heat gets in rises and falls | `toggle()`, `is_open`, `heat` |
 | `room/cabinet.gd` | Supply cabinet doors and the light inside | `toggle()` |
+| `room/supplies.gd` | What's on the supply cabinet's shelves (`main.supplies`): a slot per supply with its stock, take one or put it back | `ORDER`, `stock`, `showing()`, `slot_rect(i)`, `click(p, held)`, `put_back(item)`, `stocks(id)` |
 | `room/weather.gd` | The weather outside the window: presets (storm, rain, overcast, marine fog, clear, wildfire smoke) picked at random and cross-faded, a new one each day, day 1 (the tutorial) rainy only; lightning, and the window lights' colour to match; the outside temperature and the rain | `set_weather(name)`, `pick(name)`, `choices()`, `after(name)`, `temperature()`, `rain()`, `heat(open)`, `update(delta, clock)` |
 | `room/leak.gd` | The hole under the window: the sandbag that belongs in it (starts thrown up on the pile), the stream and the puddle while it's open | `state()` ("open", "bag", "filter"), `leaking()`, `plug()`, `make_way()`, `level` |
 | `room/water_filter.gd` | The UV purifier under the window and the rain catcher on the sill that feeds it: runs while the shutters are open and it rains, fills the jerrycan, taken as PURE WATER | `blocked()`, `running()`, `fill`, `click()`, `click_jug()`, `return_jug()` |
@@ -68,10 +69,13 @@ order every frame, and routes input. Each part is one file with one job.
 | `views/close_view.gd` | Base class for close-ups: camera eases from the room to a fixed pose and back | `enter(now)`, `exit(now)`, `settled()`, `active()`, signals `entered`, `exited` |
 | `views/crafting_view.gd` | Close-up straight down onto the cutting mat (the backdrop for the crafting slots) | `mat_px`, signal `clicked(p, held)` |
 | `views/radio_view.gd` | Close-up of the ham radio's front panel | signal `clicked`, `screen_point(world)` |
+| `views/cabinet_view.gd` | Close-up of the supply cabinet, framed from its group's bounds; opens the doors on the way in, shuts them on the way out | `bounds`, `screen_point(world)` |
 | `crafting/crafting.gd` | **The crafting rules** (`main.workbench`): one plus one in two slots, `RECIPES`, making the result, results that need time (caked salt dissolving) | `SLOTS`, `slots`, `slot_at(p)`, `result()`, `ready_frames(out)`, `craft(from)`, signals `changed`, `crafted` |
 | `views/tank_view.gd` | Close-up of the reef tank, framed left of centre to leave room for its panel; first visit plays `interactions.inspect_tank()` | signal `clicked` |
 | `tank/tank_panel.gd` | The tank close-up's panel (`main.tank_panel`): live readings with safe bands, and item slots that take anything | `readings`, `live_value(i)`, `contents`, `click(p, held)`, `slot_rect(i)`, signal `changed` |
-| `tank/tank_water.gd` | The saltwater reef's water: warm air warms it; evaporation drops the level, raises the salinity and lets pH and oxygen drift back; PURE WATER in a slot tops it off, SALTWATER does a water change; either sends the jerrycan back (with what didn't fit); a full tank hands the pure water back | `litres()`, `top_off()`, `water_change()`, `update(delta)` |
+| `tank/tank_water.gd` | The saltwater reef's water: it settles toward the cabin's temperature (plus its lamp), and toward `reef_fixes.oxygen_goal()` for oxygen; evaporation drops the level, raises the salinity and lets pH and oxygen drift back; PURE WATER in a slot tops it off, SALTWATER does a water change; either sends the jerrycan back (with what didn't fit); a full tank hands the pure water back | `litres()`, `top_off()`, `water_change()`, `update(delta)` |
+| `tank/reef_fixes.gd` | The reef's heat and oxygen: the lantern's heat, the feeder's rotting load (`nutrients`), and the fixes (lantern out, feeder down, battery aerator, ice bottle, sea lettuce for the dying kelp); where the water's oxygen and pH are heading | `oxygen_goal(t)`, `exchange()`, `ph_shift()`, `lantern_heat()`, `take_ice_cooling()`, `install(id)`, `click_lantern()`, `click_feeder()` |
+| `radio/fix_reports.gd` | Each fix made, reported over the radio, and the other cabins' answers on later mornings (quick fixes: told off the next day; source fixes: good news the day after next); a quick fix's failure monologue | `record(fix)`, `failed(fix)`, `unreported()`, `report()` |
 | `radio/radio_repair.gd` | The radio close-up's slots for its missing parts (`main.radio_repair`); filling them all sets `radio_fixed` | `SLOTS`, `filled`, `showing()`, `slot_rect(id)`, `click(p, held)`, signal `changed` |
 | `ui/overlay.gd` | Draws all UI; gets every click first; owns the open panel | `panel`, `open_panel`, `close_panel`, `handle_click`, `over_ui` |
 | `ui/inventory_bar.gd` | The slots along the bottom, the held item, items flying in, dragging | `held`, `fly`, `has_room`, `click`, `drag_released(p)` |
@@ -139,9 +143,10 @@ which must agree:
 | `shaders/post.gdshader` | `ID_OFFSET = 4`, `ID_STEP = 8.0` |
 | `scripts/room/object_picker.gd` | `MASK_ID_OFFSET = 4`, `ID_STEP = 8` |
 
-One 8-bit channel fits `(id + 4) * 8 ≤ 255`, so there's room for **27 groups**. 22 are used: 20 from the room
-(the salt bag is the last), plus two added in code at start-up (appending to `meta.groups` before the picker
-numbers them): the reef tank and its gauges (`room/fish_tank.gd`). (The step was 12, room for 17, until the
+One 8-bit channel fits `(id + 4) * 8 ≤ 255`, so there's room for **27 groups**. 25 are used: 21 from the room
+(the spare battery is the last), plus four added in code at start-up (appending to `meta.groups` before the
+picker numbers them): the reef tank, its gauges, its auto-feeder and the airline tube on the floor
+(`room/fish_tank.gd`). (The step was 12, room for 17, until the
 tank needed more; then 10, room for 21, until the salt bag.) Neighbouring ids are 8 levels apart, so the
 picker's rounding still has 4 levels of slack either way, which Compatibility's precision loss near black
 (the reason for the offset) stays well inside.
@@ -285,6 +290,26 @@ The hanging lamp, its cord and its pull chain are the `pendant` group. `room/pen
 light and the bulb off, `overlay.gd` fades to black (`blackout()`) and shows the DAY card (`card()`), and
 `GameState.advance_day()` moves `day` on; the top-left box (`overlay._draw_hud()`) shows the day and
 `weather.temperature()`. While the night runs (`busy()`) the room takes no clicks. Not while `leak.leaking()`.
+
+## The reef's heat and oxygen
+
+`tank/reef_fixes.gd` holds what's behind the reef's heat and oxygen and the player's fixes; its header has the
+numbers. The cabin is BASE_TEMP 28 C sealed, plus `LANTERN_HEAT` (3 C) while the pressure lantern (the `lantern`
+group, now on the crates by the tank) burns; `cabin_climate.gd` adds it and `ambience.lantern_off()` puts its light
+out. The tank settles toward the cabin's temperature plus `LAMP_HEAT`, both ways. Oxygen settles toward
+saturation at the water's temperature less `DEMAND * nutrients`, divided by `exchange()` (3 with the aerator
+running); `nutrients` is the rotting load the auto-feeder (`feeder` group, on the hood) keeps up, plus the dying
+kelp's. The night (`NIGHT_SECONDS`) counts as time passing for all of it.
+
+The fixes' parts are built hidden in `fish_tank.gd` (`AeratorGear`, `IceBottle`, `SeaLettuce`, `Mulm`, food
+flakes) and shown by `reef_fixes._show()`. Fixes go in the tank panel's slots: `tank_water._on_slots_changed()`
+hands them to `reef_fixes.install()`, which hands back what can't be used. The supplies come from the cabinet
+(`room/supplies.gd`), the airline tube from the floor left of the tank (`airline` group) and the spare battery
+from the dock (`battery2` group, `leadacid2_*` parts).
+
+`radio/fix_reports.gd` records each fix (`record()`); while one is unreported the radio's red ! shows and a click
+plays `report_<fix>`. The answer `reply_<fix>` is queued (`dialogue_box.queue_radio()`, ahead of chatter) the
+next morning for a quick fix (`LOCAL`) and two mornings on for a source fix (`SOURCE`).
 
 ## Dragging items
 

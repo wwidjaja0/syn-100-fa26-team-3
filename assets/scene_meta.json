@@ -18,6 +18,7 @@
   "sandbags",
   "flashlight",
   "battery",
+  "battery2",
   "pendant",
   "salt"
  ],
@@ -108,35 +109,66 @@
    "11_flashlight"
   ],
   "battery": [
-   "leadacid_case_0020",
-   "leadacid_label_0039",
-   "leadacid_label_band_0040",
-   "leadacid_label_text_0041",
-   "leadacid_label_text_0042",
-   "leadacid_lid_0021",
-   "leadacid_lid_step_0022",
-   "leadacid_mark_minus_0035",
-   "leadacid_mark_plus_0033",
-   "leadacid_mark_plus_0034",
-   "leadacid_rib_0043",
-   "leadacid_rib_0044",
-   "leadacid_rib_0045",
+   "leadacid_case_0023",
+   "leadacid_label_0042",
+   "leadacid_label_band_0043",
+   "leadacid_label_text_0044",
+   "leadacid_label_text_0045",
+   "leadacid_lid_0024",
+   "leadacid_lid_step_0025",
+   "leadacid_mark_minus_0038",
+   "leadacid_mark_plus_0036",
+   "leadacid_mark_plus_0037",
    "leadacid_rib_0046",
    "leadacid_rib_0047",
    "leadacid_rib_0048",
-   "leadacid_strap_0038",
-   "leadacid_strap_lug_0036",
-   "leadacid_strap_lug_0037",
-   "leadacid_terminal_collar_0029",
-   "leadacid_terminal_collar_0031",
-   "leadacid_terminal_post_0030",
-   "leadacid_terminal_post_0032",
-   "leadacid_vent_cap_0023",
-   "leadacid_vent_cap_0024",
-   "leadacid_vent_cap_0025",
+   "leadacid_rib_0049",
+   "leadacid_rib_0050",
+   "leadacid_rib_0051",
+   "leadacid_strap_0041",
+   "leadacid_strap_lug_0039",
+   "leadacid_strap_lug_0040",
+   "leadacid_terminal_collar_0032",
+   "leadacid_terminal_collar_0034",
+   "leadacid_terminal_post_0033",
+   "leadacid_terminal_post_0035",
    "leadacid_vent_cap_0026",
    "leadacid_vent_cap_0027",
-   "leadacid_vent_cap_0028"
+   "leadacid_vent_cap_0028",
+   "leadacid_vent_cap_0029",
+   "leadacid_vent_cap_0030",
+   "leadacid_vent_cap_0031"
+  ],
+  "battery2": [
+   "leadacid2_case_0052",
+   "leadacid2_label_0071",
+   "leadacid2_label_band_0072",
+   "leadacid2_label_text_0073",
+   "leadacid2_label_text_0074",
+   "leadacid2_lid_0053",
+   "leadacid2_lid_step_0054",
+   "leadacid2_mark_minus_0067",
+   "leadacid2_mark_plus_0065",
+   "leadacid2_mark_plus_0066",
+   "leadacid2_rib_0075",
+   "leadacid2_rib_0076",
+   "leadacid2_rib_0077",
+   "leadacid2_rib_0078",
+   "leadacid2_rib_0079",
+   "leadacid2_rib_0080",
+   "leadacid2_strap_0070",
+   "leadacid2_strap_lug_0068",
+   "leadacid2_strap_lug_0069",
+   "leadacid2_terminal_collar_0061",
+   "leadacid2_terminal_collar_0063",
+   "leadacid2_terminal_post_0062",
+   "leadacid2_terminal_post_0064",
+   "leadacid2_vent_cap_0055",
+   "leadacid2_vent_cap_0056",
+   "leadacid2_vent_cap_0057",
+   "leadacid2_vent_cap_0058",
+   "leadacid2_vent_cap_0059",
+   "leadacid2_vent_cap_0060"
   ],
   "pendant": [
    "pendant_bulb_emit",
@@ -1055,10 +1087,10 @@
    "kind": "emit",
    "color": [
     1.0,
-    0.550000011920929,
-    0.15000000596046448
+    0.6000000238418579,
+    0.18000000715255737
    ],
-   "strength": 12.0
+   "strength": 30.0
   },
   "mat_cabinet_shell_1": {
    "kind": "toon",
@@ -1249,7 +1281,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charge_led_13": {
+  "mat_charge_led_16": {
    "kind": "emit",
    "color": [
     0.07999999821186066,
@@ -1258,7 +1290,7 @@
    ],
    "strength": 4.0
   },
-  "mat_charger_body_9": {
+  "mat_charger_body_12": {
    "kind": "toon",
    "color": [
     0.3803921639919281,
@@ -1267,7 +1299,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_body_cap_10": {
+  "mat_charger_body_cap_13": {
    "kind": "toon",
    "color": [
     0.2549019753932953,
@@ -1276,12 +1308,21 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_cord_exit_19": {
+  "mat_charger_cord_exit_22": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
     0.16862745583057404,
     0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_charger_cradle_back_10": {
+   "kind": "toon",
+   "color": [
+    0.2549019753932953,
+    0.3333333432674408,
+    0.2862745225429535
    ],
    "strength": 0.0
   },
@@ -1303,6 +1344,24 @@
    ],
    "strength": 0.0
   },
+  "mat_charger_cradle_front_9": {
+   "kind": "toon",
+   "color": [
+    0.2549019753932953,
+    0.3333333432674408,
+    0.2862745225429535
+   ],
+   "strength": 0.0
+  },
+  "mat_charger_cradle_side_11": {
+   "kind": "toon",
+   "color": [
+    0.2549019753932953,
+    0.3333333432674408,
+    0.2862745225429535
+   ],
+   "strength": 0.0
+  },
   "mat_charger_cradle_side_8": {
    "kind": "toon",
    "color": [
@@ -1312,7 +1371,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_face_11": {
+  "mat_charger_face_14": {
    "kind": "toon",
    "color": [
     0.14901961386203766,
@@ -1357,7 +1416,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_label_14": {
+  "mat_charger_label_17": {
    "kind": "toon",
    "color": [
     0.886274516582489,
@@ -1366,7 +1425,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_label_bolt_15": {
+  "mat_charger_label_bolt_18": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -1375,7 +1434,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_led_bezel_12": {
+  "mat_charger_led_bezel_15": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -1384,7 +1443,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_bottom_49": {
+  "mat_charger_stand_bottom_81": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1393,7 +1452,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_66": {
+  "mat_charger_stand_corner_rivet_101": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1402,7 +1461,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_67": {
+  "mat_charger_stand_corner_rivet_102": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1411,7 +1470,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_69": {
+  "mat_charger_stand_corner_rivet_104": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1420,7 +1479,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_70": {
+  "mat_charger_stand_corner_rivet_105": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1429,7 +1488,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_72": {
+  "mat_charger_stand_corner_rivet_107": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1438,7 +1497,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_73": {
+  "mat_charger_stand_corner_rivet_108": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1447,7 +1506,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_75": {
+  "mat_charger_stand_corner_rivet_98": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1456,7 +1515,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_corner_rivet_76": {
+  "mat_charger_stand_corner_rivet_99": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1465,7 +1524,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_diagonal_reinforcement_77": {
+  "mat_charger_stand_diagonal_reinforcement_109": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1474,7 +1533,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_51": {
+  "mat_charger_stand_front_back_plank_83": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1483,7 +1542,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_52": {
+  "mat_charger_stand_front_back_plank_84": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -1492,7 +1551,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_53": {
+  "mat_charger_stand_front_back_plank_85": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1501,7 +1560,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_54": {
+  "mat_charger_stand_front_back_plank_86": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -1510,7 +1569,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_55": {
+  "mat_charger_stand_front_back_plank_87": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1519,7 +1578,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_56": {
+  "mat_charger_stand_front_back_plank_88": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -1528,7 +1587,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_57": {
+  "mat_charger_stand_front_back_plank_89": {
    "kind": "toon",
    "color": [
     0.7411764860153198,
@@ -1537,7 +1596,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_front_back_plank_58": {
+  "mat_charger_stand_front_back_plank_90": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -1546,7 +1605,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_lid_50": {
+  "mat_charger_stand_lid_82": {
    "kind": "toon",
    "color": [
     0.7333333492279053,
@@ -1555,7 +1614,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_metal_corner_65": {
+  "mat_charger_stand_metal_corner_100": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1564,7 +1623,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_metal_corner_68": {
+  "mat_charger_stand_metal_corner_103": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1573,7 +1632,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_metal_corner_71": {
+  "mat_charger_stand_metal_corner_106": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1582,7 +1641,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_metal_corner_74": {
+  "mat_charger_stand_metal_corner_97": {
    "kind": "toon",
    "color": [
     0.3960784375667572,
@@ -1591,7 +1650,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_59": {
+  "mat_charger_stand_side_plank_91": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1600,7 +1659,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_60": {
+  "mat_charger_stand_side_plank_92": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1609,7 +1668,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_61": {
+  "mat_charger_stand_side_plank_93": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1618,7 +1677,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_62": {
+  "mat_charger_stand_side_plank_94": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1627,7 +1686,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_63": {
+  "mat_charger_stand_side_plank_95": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1636,7 +1695,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_stand_side_plank_64": {
+  "mat_charger_stand_side_plank_96": {
    "kind": "toon",
    "color": [
     0.6666666865348816,
@@ -1654,7 +1713,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_vent_16": {
+  "mat_charger_vent_19": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -1663,7 +1722,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_vent_17": {
+  "mat_charger_vent_20": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -1672,7 +1731,7 @@
    ],
    "strength": 0.0
   },
-  "mat_charger_vent_18": {
+  "mat_charger_vent_21": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -2963,10 +3022,10 @@
    "kind": "emit",
    "color": [
     1.0,
-    0.550000011920929,
-    0.15000000596046448
+    0.6000000238418579,
+    0.18000000715255737
    ],
-   "strength": 12.0
+   "strength": 30.0
   },
   "mat_interior_shelf_3": {
    "kind": "toon",
@@ -3247,7 +3306,7 @@
    ],
    "strength": 3.0
   },
-  "mat_leadacid_case_20": {
+  "mat_leadacid2_case_52": {
    "kind": "toon",
    "color": [
     0.7882353067398071,
@@ -3256,7 +3315,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_label_39": {
+  "mat_leadacid2_label_71": {
    "kind": "toon",
    "color": [
     0.8941176533699036,
@@ -3265,7 +3324,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_label_band_40": {
+  "mat_leadacid2_label_band_72": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -3274,7 +3333,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_label_text_41": {
+  "mat_leadacid2_label_text_73": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3283,7 +3342,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_label_text_42": {
+  "mat_leadacid2_label_text_74": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3292,7 +3351,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_lid_21": {
+  "mat_leadacid2_lid_53": {
    "kind": "toon",
    "color": [
     0.14901961386203766,
@@ -3301,7 +3360,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_lid_step_22": {
+  "mat_leadacid2_lid_step_54": {
    "kind": "toon",
    "color": [
     0.14901961386203766,
@@ -3310,7 +3369,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_mark_minus_35": {
+  "mat_leadacid2_mark_minus_67": {
    "kind": "toon",
    "color": [
     0.529411792755127,
@@ -3319,7 +3378,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_mark_plus_33": {
+  "mat_leadacid2_mark_plus_65": {
    "kind": "toon",
    "color": [
     0.7803921699523926,
@@ -3328,7 +3387,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_mark_plus_34": {
+  "mat_leadacid2_mark_plus_66": {
    "kind": "toon",
    "color": [
     0.7803921699523926,
@@ -3337,7 +3396,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_rib_43": {
+  "mat_leadacid2_rib_75": {
    "kind": "toon",
    "color": [
     0.7098039388656616,
@@ -3346,7 +3405,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_rib_44": {
+  "mat_leadacid2_rib_76": {
    "kind": "toon",
    "color": [
     0.7098039388656616,
@@ -3355,12 +3414,246 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_rib_45": {
+  "mat_leadacid2_rib_77": {
    "kind": "toon",
    "color": [
     0.7098039388656616,
     0.6549019813537598,
     0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_rib_78": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_rib_79": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_rib_80": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_strap_70": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_strap_lug_68": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_strap_lug_69": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_terminal_collar_61": {
+   "kind": "toon",
+   "color": [
+    0.658823549747467,
+    0.3176470696926117,
+    0.2666666805744171
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_terminal_collar_63": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_terminal_post_62": {
+   "kind": "toon",
+   "color": [
+    0.6980392336845398,
+    0.7058823704719543,
+    0.6784313917160034
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_terminal_post_64": {
+   "kind": "toon",
+   "color": [
+    0.6980392336845398,
+    0.7058823704719543,
+    0.6784313917160034
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_55": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_56": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_57": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_58": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_59": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid2_vent_cap_60": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_case_23": {
+   "kind": "toon",
+   "color": [
+    0.7882353067398071,
+    0.7333333492279053,
+    0.6274510025978088
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_label_42": {
+   "kind": "toon",
+   "color": [
+    0.8941176533699036,
+    0.7568627595901489,
+    0.4431372582912445
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_label_band_43": {
+   "kind": "toon",
+   "color": [
+    0.658823549747467,
+    0.3176470696926117,
+    0.2666666805744171
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_label_text_44": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_label_text_45": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_lid_24": {
+   "kind": "toon",
+   "color": [
+    0.14901961386203766,
+    0.18039216101169586,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_lid_step_25": {
+   "kind": "toon",
+   "color": [
+    0.14901961386203766,
+    0.18039216101169586,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_mark_minus_38": {
+   "kind": "toon",
+   "color": [
+    0.529411792755127,
+    0.5686274766921997,
+    0.5843137502670288
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_mark_plus_36": {
+   "kind": "toon",
+   "color": [
+    0.7803921699523926,
+    0.46666666865348816,
+    0.3803921639919281
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_mark_plus_37": {
+   "kind": "toon",
+   "color": [
+    0.7803921699523926,
+    0.46666666865348816,
+    0.3803921639919281
    ],
    "strength": 0.0
   },
@@ -3391,7 +3684,34 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_strap_38": {
+  "mat_leadacid_rib_49": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_rib_50": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_rib_51": {
+   "kind": "toon",
+   "color": [
+    0.7098039388656616,
+    0.6549019813537598,
+    0.5411764979362488
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_strap_41": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3400,7 +3720,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_strap_lug_36": {
+  "mat_leadacid_strap_lug_39": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3409,7 +3729,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_strap_lug_37": {
+  "mat_leadacid_strap_lug_40": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3418,7 +3738,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_terminal_collar_29": {
+  "mat_leadacid_terminal_collar_32": {
    "kind": "toon",
    "color": [
     0.658823549747467,
@@ -3427,7 +3747,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_terminal_collar_31": {
+  "mat_leadacid_terminal_collar_34": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -3436,7 +3756,7 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_terminal_post_30": {
+  "mat_leadacid_terminal_post_33": {
    "kind": "toon",
    "color": [
     0.6980392336845398,
@@ -3445,39 +3765,12 @@
    ],
    "strength": 0.0
   },
-  "mat_leadacid_terminal_post_32": {
+  "mat_leadacid_terminal_post_35": {
    "kind": "toon",
    "color": [
     0.6980392336845398,
     0.7058823704719543,
     0.6784313917160034
-   ],
-   "strength": 0.0
-  },
-  "mat_leadacid_vent_cap_23": {
-   "kind": "toon",
-   "color": [
-    0.13725490868091583,
-    0.16862745583057404,
-    0.1882352977991104
-   ],
-   "strength": 0.0
-  },
-  "mat_leadacid_vent_cap_24": {
-   "kind": "toon",
-   "color": [
-    0.13725490868091583,
-    0.16862745583057404,
-    0.1882352977991104
-   ],
-   "strength": 0.0
-  },
-  "mat_leadacid_vent_cap_25": {
-   "kind": "toon",
-   "color": [
-    0.13725490868091583,
-    0.16862745583057404,
-    0.1882352977991104
    ],
    "strength": 0.0
   },
@@ -3500,6 +3793,33 @@
    "strength": 0.0
   },
   "mat_leadacid_vent_cap_28": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_vent_cap_29": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_vent_cap_30": {
+   "kind": "toon",
+   "color": [
+    0.13725490868091583,
+    0.16862745583057404,
+    0.1882352977991104
+   ],
+   "strength": 0.0
+  },
+  "mat_leadacid_vent_cap_31": {
    "kind": "toon",
    "color": [
     0.13725490868091583,
@@ -7289,9 +7609,9 @@
    "name": "lantern_glow",
    "type": "POINT",
    "pos": [
-    3.5298,
-    1.33,
-    -1.78
+    -4.8602,
+    1.255,
+    0.5
    ],
    "dir": [
     0.0,
@@ -7300,10 +7620,10 @@
    ],
    "color": [
     1.0,
-    0.550000011920929,
-    0.2199999988079071
+    0.5799999833106995,
+    0.23999999463558197
    ],
-   "energy": 91.09044647216797,
+   "energy": 321.0904541015625,
    "size": 0.0,
    "radius": 0.05000000074505806
   },

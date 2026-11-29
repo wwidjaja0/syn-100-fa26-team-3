@@ -73,6 +73,7 @@ var _next_chatter_clock := 999999.0
 var _chatter_armed := false
 var _first_chatter_done := false
 var _pending_radio: Dictionary = {}
+var _radio_queue: Array = []            # calls due in before any chatter (radio/fix_reports.gd's answers)
 var _current_entry: Dictionary = {}
 
 var _overlay: Control
@@ -307,6 +308,17 @@ func answer_pending_radio(clock: float) -> bool:
 	return ok
 
 
+## a "radio" entry from data/dialogue.json to come in as soon as the radio is free: it waits as an
+## incoming call (the red ! on the radio) ahead of any chatter
+func queue_radio(id: String) -> void:
+	if not _dialogue_data.has(id):
+		push_warning("DialogueBox: unknown dialogue id '%s'" % id)
+		return
+	var entry: Dictionary = _dialogue_data[id].duplicate()
+	entry["id"] = id
+	_radio_queue.append(entry)
+
+
 func trigger_random_radio(clock: float) -> bool:
 	var chosen := _pick_next_radio_entry()
 	if chosen.is_empty():
@@ -322,6 +334,9 @@ func update(clock: float, step: float) -> void:
 		_chatter_armed = false
 		_first_chatter_done = false
 		_pending_radio = {}
+	elif _pending_radio.is_empty() and not _radio_queue.is_empty() and not _overlay.main.landing_active:
+		_pending_radio = _radio_queue.pop_front()
+		UiSounds.play("radio_static")
 	elif _chatter_armed and _pending_radio.is_empty() and not active and clock >= _next_chatter_clock:
 		if not _overlay.main.landing_active and not _overlay.main.suppress_auto_dialogue:
 			arm_incoming_radio(clock)

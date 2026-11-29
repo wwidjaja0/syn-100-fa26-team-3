@@ -18,15 +18,19 @@ extends Node
 ##   room/cabin_climate.gd    the cabin's temperature and humidity, and the gauges above the workbench
 ##   room/salt_bag.gd         the open sack of reef salt mix, and how it cakes
 ##   room/pendant.gd          the hanging lamp's pull chain: lights out, on to the next day
+##   room/supplies.gd         what's on the supply cabinet's shelves
 ##   room/room_camera.gd      panning, pixel snapping, hand-over to close-ups
 ##   room/post_process.gd     feeds the post shader
 ##   views/crafting_view.gd   close-up: straight down onto the workbench's cutting mat
 ##   views/radio_view.gd      close-up: the ham radio's front panel
 ##   views/tank_view.gd       close-up: the reef tank, with its panel beside it
+##   views/cabinet_view.gd    close-up: the supply cabinet, doors open, its shelves
 ##   crafting/crafting.gd     what lies on the cutting mat, the recipes, crafting   <- crafting rules
 ##   radio/radio_repair.gd    the radio close-up's slots for its missing speaker and battery
 ##   tank/tank_panel.gd       the tank close-up's live readings and item slots
 ##   tank/tank_water.gd       the tank's water: warming, evaporation, top-offs and water changes
+##   tank/reef_fixes.gd       the heat and oxygen behind the reef's trouble, and the player's fixes
+##   radio/fix_reports.gd     reporting fixes to the other cabins, and their answers
 ##   ui/overlay.gd            the pixel UI (its own node, UI/Overlay)
 ##   ui/start_menu.gd         the title screen (its own node, UI/StartMenu); calls start_game()
 ##   ui/pause_menu.gd         the pause / settings menu (its own node, UI/PauseMenu)
@@ -62,6 +66,10 @@ const CabinClimate := preload("res://scripts/room/cabin_climate.gd")
 const SaltBag := preload("res://scripts/room/salt_bag.gd")
 const Pendant := preload("res://scripts/room/pendant.gd")
 const TankWater := preload("res://scripts/tank/tank_water.gd")
+const ReefFixes := preload("res://scripts/tank/reef_fixes.gd")
+const FixReports := preload("res://scripts/radio/fix_reports.gd")
+const Supplies := preload("res://scripts/room/supplies.gd")
+const CabinetView := preload("res://scripts/views/cabinet_view.gd")
 const DebugMenu := preload("res://scripts/dev/debug_menu.gd")
 const Demo := preload("res://scripts/dev/demo.gd")
 
@@ -128,6 +136,10 @@ var climate: CabinClimate
 var salt_bag: SaltBag
 var pendant: Pendant
 var tank_water: TankWater
+var reef_fixes: ReefFixes
+var fix_reports: FixReports
+var supplies: Supplies
+var cabinet_view: CabinetView
 var views: Array[Node] = []             # every close-up view
 var debug_menu: DebugMenu
 var demo: Demo
@@ -171,6 +183,12 @@ func _ready() -> void:
 	water_filter = WaterFilter.new()
 	_add(water_filter, "WaterFilter")
 	water_filter.setup(self, room, materials)
+	reef_fixes = ReefFixes.new()         # before the climate: it reads the lantern's heat
+	_add(reef_fixes, "ReefFixes")
+	reef_fixes.setup(self, room)
+	fix_reports = FixReports.new()
+	_add(fix_reports, "FixReports")
+	fix_reports.setup(self)
 	climate = CabinClimate.new()
 	_add(climate, "CabinClimate")
 	climate.setup(self, room)
@@ -191,7 +209,13 @@ func _ready() -> void:
 	_add(tank_view, "TankView")
 	tank_view.setup()
 	tank_view.entered.connect(interactions.inspect_tank)
-	views = [crafting, radio_view, tank_view]
+	cabinet_view = CabinetView.new()
+	_add(cabinet_view, "CabinetView")
+	cabinet_view.setup(self, camera)
+	supplies = Supplies.new()
+	_add(supplies, "Supplies")
+	supplies.setup(self)
+	views = [crafting, radio_view, tank_view, cabinet_view]
 	workbench = Crafting.new()
 	_add(workbench, "Workbench")
 	workbench.setup(self)
@@ -251,9 +275,11 @@ func _process(delta: float) -> void:
 	weather.update(delta, clock)
 	leak.update(delta)
 	water_filter.update(delta)
+	reef_fixes.update(delta)
 	climate.update(delta)
 	salt_bag.update(delta)
 	tank_water.update(delta)
+	fix_reports.update()
 	pendant.update()
 	fish_tank.update()
 	post.update()

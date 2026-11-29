@@ -1,7 +1,8 @@
 extends Node
 ## The air inside the cabin, and the instruments above the workbench that show it.
 ##
-## The cabin is sealed against the heat: shut, it sits near BASE_TEMP and BASE_HUMID (a little damper
+## The cabin is sealed against the heat: shut, it sits near BASE_TEMP (plus the pressure lantern's
+## heat while it burns: tank/reef_fixes.gd's lantern_heat()) and BASE_HUMID (a little damper
 ## for the warm, open reef tank and any puddle under the window: room/leak.gd). Open the shutters
 ## and it moves toward the weather outside (room/weather.gd's temperature() and humidity()), fast;
 ## shut them and it settles back, slowly. The reef salt cakes in damp, warm air (room/salt_bag.gd)
@@ -12,7 +13,7 @@ extends Node
 ## storm, high when it's clear), and the thermometer rises with the temperature. Its hover label
 ## gives the numbers (room/interactions.gd).
 
-const BASE_TEMP := 31.0                 # degC, the sealed cabin
+const BASE_TEMP := 28.0                 # degC, the sealed cabin without the lantern (31 with it)
 const BASE_HUMID := 0.52                # relative humidity, the sealed cabin
 const TANK_HUMID := 0.06                # the reef tank's open water adds this much
 const PUDDLE_HUMID := 0.15              # a full puddle on the floor adds this much
@@ -22,10 +23,11 @@ const DIAL_SWEEP := deg_to_rad(140.0)   # the dials' scales run from -140 to +14
 const THERMO_LOW := 15.0                # degC at the thermometer's bottom and top
 const THERMO_HIGH := 45.0
 
-var temp := BASE_TEMP                   # degC
+var temp := BASE_TEMP + 3.0             # degC (the lantern is burning at the start)
 var humid := BASE_HUMID + TANK_HUMID    # relative humidity, 0..1
 
 var _main: Node
+var _day := 1
 var _dials: Array = []                  # [pivot, pointer's own angle] for the hygrometer, the barometer
 var _mercury: MeshInstance3D
 var _mercury_tf: Transform3D
@@ -34,6 +36,7 @@ var _mercury_floor := 0.0
 
 func setup(main: Node, room: Node3D) -> void:
 	_main = main
+	_day = GameState.day
 	var pointers := room.find_children("dark_gauge_pointer_*", "MeshInstance3D", true, false)
 	var hubs := room.find_children("center_needle_hub_*", "MeshInstance3D", true, false)
 	pointers.sort_custom(func(a, b): return _centre(a).x < _centre(b).x)
@@ -62,7 +65,10 @@ func update(delta: float) -> void:
 	var shutters = _main.shutters
 	var weather = _main.weather
 	var open: float = shutters.heat / shutters.MAX_HEAT       # 0 shut .. 1 open a while
-	var t_goal := lerpf(BASE_TEMP, weather.temperature(), open)
+	if GameState.day != _day:           # the night just passed: it settled that much further
+		_day = GameState.day
+		delta += _main.reef_fixes.NIGHT_SECONDS
+	var t_goal := lerpf(BASE_TEMP + _main.reef_fixes.lantern_heat(), weather.temperature(), open)
 	var h_goal := clampf(lerpf(BASE_HUMID + TANK_HUMID, weather.humidity(), open) + PUDDLE_HUMID * _main.leak.level, 0.0, 1.0)
 	var k := 1.0 - exp(-delta / lerpf(SHUT_SECONDS, OPEN_SECONDS, open))
 	temp += (t_goal - temp) * k
