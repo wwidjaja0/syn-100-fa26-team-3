@@ -338,7 +338,9 @@ func _build_airline(g: Node3D) -> void:
 	var line := _mat("airline", Color(0.65, 0.87, 0.84))
 	var c := Vector3(TX - 0.36, 0.40, TANK_Z + 0.02 + 0.28 + 0.03)
 	_part(g, "airline_hook", "box", Vector3(0.03, 0.03, 0.03), c + Vector3(0, 0.125, -0.01), _mat("airline_hook", Color(0.30, 0.30, 0.32)), Vector3.ZERO, false)
-	for loop in [[0.12, 0.0, 0.0], [0.10, 0.5, 0.012]]:
+	# loops wound tighter and tighter, so the coil is solid enough to click anywhere on it (a
+	# single ring's middle would be the stand showing through)
+	for loop in [[0.12, 0.0, 0.0], [0.095, 0.5, 0.01], [0.07, 1.0, 0.02], [0.045, 1.5, 0.03], [0.022, 2.0, 0.04]]:
 		var n := 12
 		var r: float = loop[0]
 		var turn: float = loop[1]
