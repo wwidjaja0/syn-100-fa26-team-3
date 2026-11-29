@@ -87,7 +87,7 @@ What's in the room so far:
   - Oxygen: the AUTO-FEEDER on the tank's hood feeds four times a day; the leftovers rot on the sand and use up
     the oxygen. Look at it, then click again to turn it down to once a day: the rot clears over a day or two and
     the oxygen climbs back (the source fix, like cutting fertilizer runoff). Quick fix: AIR PUMP + AIRLINE TUBE
-    (coiled on the floor left of the tank) = AERATOR, + the SPARE BATTERY from the charging dock = BATTERY
+    (coiled on the tank stand's door) = AERATOR, + the SPARE BATTERY from the charging dock = BATTERY
     AERATOR in a tank slot: bubbles, and oxygen, until the battery runs flat after about a day.
   - The kelp is a cold-water seaweed dying in the heat and rotting. SEA LETTUCE in a tank slot replaces it: it
     lifts the pH and takes up some of the rot while it grows, then falls apart two days later (a local fix).

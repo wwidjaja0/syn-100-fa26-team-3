@@ -238,7 +238,7 @@ const STEPS := [
   [2660, "look", 2.0], [2670, "hover", "pendant"], [2685, "shot", "78_hover_pull_chain"],
   [2686, "click"], [2695, "shot", "79_lights_out"], [2755, "shot", "80_day_card"], [2835, "shot", "81_next_morning"],
   # the reef's heat and oxygen (tank/reef_fixes.gd): put the lantern out, turn the feeder down
-  [2840, "look", -4.2], [2850, "hover", "lantern"], [2862, "shot", "92_hover_lantern"],
+  [2838, "leave_view"], [2840, "look", -4.2], [2850, "hover", "lantern"], [2862, "shot", "92_hover_lantern"],
   [2863, "flag", "dlg_inspect_lantern_seen"], [2864, "hover", "lantern"], [2870, "click"], [2885, "shot", "93_lantern_out"],
   [2886, "flag", "dlg_inspect_feeder_seen"], [2887, "hover", "feeder"], [2897, "shot", "94_hover_feeder"], [2898, "click"],
   [2905, "hover", "airline"], [2915, "shot", "95_hover_airline"], [2916, "click"],

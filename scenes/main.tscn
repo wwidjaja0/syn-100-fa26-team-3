@@ -144,7 +144,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8602, 1.255, 0.5)
 light_color = Color(1.0000, 0.7858, 0.5271, 1)
 light_energy = 8.1333
 light_size = 0.05
-omni_range = 9.0
+omni_range = 3.0
 omni_attenuation = 2.0
 
 [node name="pendant_key" type="OmniLight3D" parent="WorldVP/Lights" unique_id=1145747562]

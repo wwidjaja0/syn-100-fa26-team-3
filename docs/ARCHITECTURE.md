@@ -145,7 +145,7 @@ which must agree:
 
 One 8-bit channel fits `(id + 4) * 8 ≤ 255`, so there's room for **27 groups**. 25 are used: 21 from the room
 (the spare battery is the last), plus four added in code at start-up (appending to `meta.groups` before the
-picker numbers them): the reef tank, its gauges, its auto-feeder and the airline tube on the floor
+picker numbers them): the reef tank, its gauges, its auto-feeder and the airline tube on the stand
 (`room/fish_tank.gd`). (The step was 12, room for 17, until the
 tank needed more; then 10, room for 21, until the salt bag.) Neighbouring ids are 8 levels apart, so the
 picker's rounding still has 4 levels of slack either way, which Compatibility's precision loss near black
@@ -304,7 +304,7 @@ kelp's. The night (`NIGHT_SECONDS`) counts as time passing for all of it.
 The fixes' parts are built hidden in `fish_tank.gd` (`AeratorGear`, `IceBottle`, `SeaLettuce`, `Mulm`, food
 flakes) and shown by `reef_fixes._show()`. Fixes go in the tank panel's slots: `tank_water._on_slots_changed()`
 hands them to `reef_fixes.install()`, which hands back what can't be used. The supplies come from the cabinet
-(`room/supplies.gd`), the airline tube from the floor left of the tank (`airline` group) and the spare battery
+(`room/supplies.gd`), the airline tube hanging on the tank stand's door (`airline` group) and the spare battery
 from the dock (`battery2` group, `leadacid2_*` parts).
 
 `radio/fix_reports.gd` records each fix (`record()`); while one is unreported the radio's red ! shows and a click

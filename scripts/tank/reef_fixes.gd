@@ -171,7 +171,9 @@ func _show() -> void:
 		_gear.IceBlock.transform = Transform3D(_ice_tf.basis.scaled(Vector3(k, 1.0, 1.0)), _ice_tf.origin)
 	if _gear.SeaLettuce:
 		_gear.SeaLettuce.visible = lettuce != ""
-		var c := Color(0.60, 0.76, 0.71) if lettuce == "growing" else Color(0.98, 0.89, 0.69)   # sage, or bleached
+		# pale aqua while it grows; crashed, it goes cream, slumps and shrinks as it falls apart
+		var c := Color(0.65, 0.87, 0.84) if lettuce == "growing" else Color(0.98, 0.89, 0.69)
+		_gear.SeaLettuce.scale = Vector3.ONE if lettuce == "growing" else Vector3(0.8, 0.4, 0.8)
 		var lin := c.srgb_to_linear()
 		_main.materials.set_param("fishtank_sea_lettuce", "emission", Vector3(lin.r, lin.g, lin.b))
 	for n in ["Kelp1", "Kelp2"]:

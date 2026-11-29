@@ -6,7 +6,7 @@ extends Node
 ## one into the inventory; clicking it holding the same item (or using the item on the cabinet in
 ## the room) puts it back. Stock is limited: two ice packs, and there's no freezer for more.
 ##
-##   AIR PUMP     + the AIRLINE TUBE on the floor by the tank = AERATOR; + a BATTERY = BATTERY AERATOR
+##   AIR PUMP     + the AIRLINE TUBE hanging on the tank stand = AERATOR; + a BATTERY = BATTERY AERATOR
 ##   SEA LETTUCE  goes straight in a tank slot, in place of the dying kelp
 ##   ICE PACK     + a PLASTIC BOTTLE = ICE BOTTLE
 ## (crafting/crafting.gd has the recipes; tank/reef_fixes.gd what each does in the tank.)
