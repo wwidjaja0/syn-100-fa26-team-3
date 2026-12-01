@@ -13,6 +13,11 @@ extends Node
 ##   room/ambience.gd         storm sky, PA light, lantern glow, battery dock and radio status lights
 ##   room/weather.gd          the weather outside the window (storm, rain, fog, ...) and its light
 ##   room/fish_tank.gd        wires up scenes/fish_tank.tscn (the widened cabin is scenes/room_left.tscn)
+##   room/leak.gd             the hole under the window, its sandbag, and the puddle when it's open
+##   room/water_filter.gd     the UV purifier and its rain catcher: when it runs, the jerrycan it fills
+##   room/cabin_climate.gd    the cabin's temperature and humidity, and the gauges above the workbench
+##   room/salt_bag.gd         the open sack of reef salt mix, and how it cakes
+##   room/pendant.gd          the hanging lamp's pull chain: lights out, on to the next day
 ##   room/room_camera.gd      panning, pixel snapping, hand-over to close-ups
 ##   room/post_process.gd     feeds the post shader
 ##   views/crafting_view.gd   close-up: straight down onto the workbench's cutting mat
@@ -21,6 +26,7 @@ extends Node
 ##   crafting/crafting.gd     what lies on the cutting mat, the recipes, crafting   <- crafting rules
 ##   radio/radio_repair.gd    the radio close-up's slots for its missing speaker and battery
 ##   tank/tank_panel.gd       the tank close-up's live readings and item slots
+##   tank/tank_water.gd       the tank's water: warming, evaporation, top-offs and water changes
 ##   ui/overlay.gd            the pixel UI (its own node, UI/Overlay)
 ##   ui/start_menu.gd         the title screen (its own node, UI/StartMenu); calls start_game()
 ##   ui/pause_menu.gd         the pause / settings menu (its own node, UI/PauseMenu)
@@ -50,6 +56,12 @@ const RadioRepair := preload("res://scripts/radio/radio_repair.gd")
 const TankView := preload("res://scripts/views/tank_view.gd")
 const TankPanel := preload("res://scripts/tank/tank_panel.gd")
 const FishTank := preload("res://scripts/room/fish_tank.gd")
+const Leak := preload("res://scripts/room/leak.gd")
+const WaterFilter := preload("res://scripts/room/water_filter.gd")
+const CabinClimate := preload("res://scripts/room/cabin_climate.gd")
+const SaltBag := preload("res://scripts/room/salt_bag.gd")
+const Pendant := preload("res://scripts/room/pendant.gd")
+const TankWater := preload("res://scripts/tank/tank_water.gd")
 const DebugMenu := preload("res://scripts/dev/debug_menu.gd")
 const Demo := preload("res://scripts/dev/demo.gd")
 
@@ -94,6 +106,7 @@ var _mask_cam_xform := Transform3D()
 var _mask_cam_size := -1.0
 var _shutter_seen := -1.0
 var _cabinet_seen := -1.0
+var _bag_seen := -1.0
 var _mask_vis_seen := -1
 
 # the parts (see the list above)
@@ -113,6 +126,12 @@ var workbench: Crafting                 # the crafting rules (crafting is the ca
 var radio_repair: RadioRepair
 var tank_panel: TankPanel
 var fish_tank: FishTank
+var leak: Leak
+var water_filter: WaterFilter
+var climate: CabinClimate
+var salt_bag: SaltBag
+var pendant: Pendant
+var tank_water: TankWater
 var views: Array[Node] = []             # every close-up view
 var debug_menu: DebugMenu
 var demo: Demo
@@ -150,6 +169,21 @@ func _ready() -> void:
 	weather = Weather.new()              # after ambience: it reads the window lights as ambience left them
 	_add(weather, "Weather")
 	weather.setup(self, $WorldVP/Lights, materials)
+	leak = Leak.new()
+	_add(leak, "Leak")
+	leak.setup(self, room)
+	water_filter = WaterFilter.new()
+	_add(water_filter, "WaterFilter")
+	water_filter.setup(self, room, materials)
+	climate = CabinClimate.new()
+	_add(climate, "CabinClimate")
+	climate.setup(self, room)
+	salt_bag = SaltBag.new()
+	_add(salt_bag, "SaltBag")
+	salt_bag.setup(self, room)
+	pendant = Pendant.new()              # after ambience: it keeps the lamp's light as ambience left it
+	_add(pendant, "Pendant")
+	pendant.setup(self, $WorldVP/Lights, materials, room)
 	crafting = CraftingView.new()
 	_add(crafting, "CraftingView")
 	crafting.setup(meta, W, H)
@@ -171,6 +205,9 @@ func _ready() -> void:
 	tank_panel = TankPanel.new()
 	_add(tank_panel, "TankPanel")
 	tank_panel.setup(self)
+	tank_water = TankWater.new()
+	_add(tank_water, "TankWater")
+	tank_water.setup(self)
 	room_camera = RoomCamera.new()
 	_add(room_camera, "RoomCamera")
 	room_camera.setup(self, meta, room, camera, mask_cam)
@@ -216,6 +253,12 @@ func _process(delta: float) -> void:
 	picker.update(cursor, step, room_hover)
 	ambience.update()
 	weather.update(delta, clock)
+	leak.update(delta)
+	water_filter.update(delta)
+	climate.update(delta)
+	salt_bag.update(delta)
+	tank_water.update(delta)
+	pendant.update()
 	fish_tank.update()
 	post.update()
 	ui.queue_redraw()
@@ -328,7 +371,7 @@ func _drive_web_mask() -> void:
 		picker.refresh_mask = true
 		return
 	_web_frame += 1
-	var looking: bool = not landing_active and ui.panel == "" and active_view() == null and not ui.dialogue.is_active()
+	var looking: bool = not landing_active and ui.panel == "" and active_view() == null and not ui.dialogue.is_active() and not pendant.busy()
 	if _mask_wait and looking and _web_frame % 2 == 0:
 		picker.refresh_mask = true
 		_mask_wait = false
@@ -336,14 +379,22 @@ func _drive_web_mask() -> void:
 		picker.refresh_mask = false
 
 	var vis := _room_vis_mask()
+	var bag_pose: float = leak._bag_pose()
+	var left_edge := camera.position.x - camera.size * 0.5
+	var right_edge := camera.position.x + camera.size * 0.5
+	var window_in_view := left_edge < 0.5 and right_edge > -3.8
+	var animating := (window_in_view and ((leak.leaking() and weather.rain() > 0.05) \
+			or (water_filter.running() and water_filter.jug_here and water_filter.fill < 1.0))) \
+			or pendant.busy() or left_edge < -4.5
 	var dirty := not camera.transform.is_equal_approx(_mask_cam_xform) or not is_equal_approx(camera.size, _mask_cam_size)
 	dirty = dirty or not is_equal_approx(shutters.value, _shutter_seen) or not is_equal_approx(cabinet.value, _cabinet_seen)
-	dirty = dirty or vis != _mask_vis_seen or camera.position.x - camera.size * 0.5 < -4.5
+	dirty = dirty or not is_equal_approx(bag_pose, _bag_seen) or vis != _mask_vis_seen or animating
 	if dirty:
 		_mask_cam_xform = camera.transform
 		_mask_cam_size = camera.size
 		_shutter_seen = shutters.value
 		_cabinet_seen = cabinet.value
+		_bag_seen = bag_pose
 		_mask_vis_seen = vis
 		mask_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 		_mask_wait = true
@@ -353,7 +404,11 @@ func _drive_web_mask() -> void:
 
 func _room_vis_mask() -> int:
 	var mask := 1 if GameState.flag("radio_fixed") else 0
-	var bit := 2
+	mask |= (1 << 1) if water_filter.running() else 0
+	mask |= (1 << 2) if leak.level > 0.02 else 0
+	mask |= (1 << 3) if water_filter.fill > 0.02 else 0
+	mask |= mini(int(salt_bag.cake / 0.25), 3) << 4
+	var bit := 1 << 6
 	for g in picker.groups.values():
 		if g and g.visible:
 			mask |= bit
@@ -395,7 +450,13 @@ func _check_dialogue_triggers() -> void:
 		intro_triggered = true
 		ui.dialogue.start("intro_wake")
 
-	# 2. Room scan tracking: visiting left wall and right wall
+	# 2. Water running in under the window: once the waking thoughts are done, point it out
+	#    (a red ! then marks the sandbags until the bag is back in the hole)
+	if intro_triggered and leak.leaking() and not GameState.flag("dlg_leak_seen") and clock - game_started_at >= 36.0 \
+			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
+		ui.dialogue.start("leak_noticed")
+
+	# 3. Room scan tracking: visiting left wall and right wall
 	if not radio_hint_triggered:
 		if room_camera.x <= room_camera.CAM_MIN + 0.6:
 			scanned_left = true
@@ -418,6 +479,8 @@ func click() -> void:
 		return
 	if active_view() != null:
 		active_view().click(cursor, ui.inventory.held)   # the view's listeners decide what a click does
+		return
+	if pendant.busy():                                   # lights out: the night is running
 		return
 	var held: ItemData = ui.inventory.held
 	if held != null:
