@@ -56,6 +56,7 @@ var _panel_at := -1e9
 var _closing_at := -1e9
 var _ripples: Array = []                # [pos, clock]
 var _hotspots: Dictionary               # cursor name -> its click point
+var _results := {}                      # crafting results shown so far: id -> ItemData
 
 @onready var main := owner
 
@@ -133,7 +134,7 @@ func over_ui(p: Vector2) -> bool:
 	if top_modal() != "":
 		return true
 	return inventory.slot_at(p) >= 0 or _over_back(p) or _over_result(p) or main.workbench.slot_at(p) >= 0 \
-			or main.radio_repair.slot_at(p) != "" or main.tank_panel.over(p)
+			or main.radio_repair.slot_at(p) != "" or main.tank_panel.over(p) or main.supplies.slot_at(p) >= 0
 
 
 func _over_result(p: Vector2) -> bool:
@@ -173,7 +174,8 @@ func handle_click(p: Vector2) -> bool:
 	if _over_result(p):
 		main.workbench.craft(RESULT.get_center())
 		return true
-	if main.radio_repair.click(p, inventory.held) or main.tank_panel.click(p, inventory.held):
+	if main.radio_repair.click(p, inventory.held) or main.tank_panel.click(p, inventory.held) \
+			or main.supplies.click(p, inventory.held):
 		return true
 	return inventory.click(p)
 
@@ -224,6 +226,10 @@ func _draw() -> void:
 		var tank_label := _draw_tank_panel(cur, live)
 		ui_hover = ui_hover or tank_label != ""
 		label = tank_label
+	if main.supplies.showing():
+		var supply_label := _draw_supplies(cur, live)
+		ui_hover = ui_hover or supply_label != ""
+		label = supply_label
 	if main.radio_repair.showing():
 		var radio_label := _draw_radio_slots(cur, live)
 		ui_hover = ui_hover or radio_label != ""
@@ -372,6 +378,29 @@ func _draw_radio_slots(cur: Vector2, live: bool) -> String:
 	return label
 
 
+## the supply cabinet's shelves (room/supplies.gd): a square per supply on its shelf, its icon at 3x
+## and how many are left under it. Returns the hover label.
+func _draw_supplies(cur: Vector2, live: bool) -> String:
+	var sup = main.supplies
+	var label := ""
+	for i in sup.ORDER.size():
+		var r: Rect2 = sup.slot_rect(i)
+		var hot := live and r.has_point(cur)
+		var left: int = sup.stock[sup.ORDER[i]]
+		draw_rect(r, panel_col)
+		Px.frame(self, r.grow(1), Px.INK)
+		Px.frame(self, r, Px.WHITE if hot else panel_hi)
+		var item: ItemData = sup.item(i)
+		if item.icon != null:
+			var at := r.position + (r.size - Vector2(36, 36)) / 2.0
+			draw_texture_rect(item.icon, Rect2(at, Vector2(36, 36)), false, Color(1, 1, 1, 1.0 if left > 0 else 0.3))
+		var n := "X%d" % left
+		Px.text(self, n, Vector2(r.end.x - Px.text_width(n) - 2, r.end.y + 2), Px.WHITE if left > 0 else Px.GREY, Px.INK)
+		if hot:
+			label = sup.label(i, inventory.held)
+	return label
+
+
 ## the crafting view's UI, one plus one (crafting/crafting.gd): two slots on the mat with a + between
 ## them, an = and the result slot right of the mat (empty until the two make something; clicking it
 ## makes it). Returns the hover label.
@@ -400,7 +429,9 @@ func _draw_crafting(craft, cur: Vector2, live: bool) -> String:
 	Px.frame(self, RESULT.grow(1), Px.INK)
 	Px.frame(self, RESULT, Px.WHITE if hot else panel_hi)
 	if out != "":
-		var item := InventoryManager.get_item(out)
+		if not _results.has(out):          # kept loaded: a texture freed before the frame renders draws white
+			_results[out] = InventoryManager.get_item(out)
+		var item: ItemData = _results[out]
 		var at := RESULT.position + (RESULT.size - Vector2(12, 12) * RESULT_SCALE) / 2.0
 		if item.icon != null:
 			draw_texture_rect(item.icon, Rect2(at, Vector2(12, 12) * RESULT_SCALE), false)

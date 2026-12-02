@@ -2,15 +2,19 @@ extends Node
 ## What the cabin does to the saltwater reef tank's water. It moves the values in
 ## tank/tank_panel.gd's readings (the panel and its bars follow).
 ##
-##   the warm air: when the cabin (room/cabin_climate.gd) is hotter than the water, the water warms
-##     toward it, faster the bigger the gap. Cooler air doesn't cool it: the tank's lamp and pumps
-##     keep it warm, so cooling is a job for the player (issue #35).
+##   the air: the water settles toward the cabin's temperature (room/cabin_climate.gd) plus LAMP_HEAT
+##     from the tank's own lamp, warming or cooling, faster the bigger the gap. The pressure lantern's
+##     heat is most of why the cabin is hot; an ice bottle takes a quick ICE_DEGREES out
+##     (tank/reef_fixes.gd).
+##   oxygen: settles toward reef_fixes.gd's oxygen_goal(): what seawater holds at this temperature,
+##     less what the rotting food and waste use up, the gap closed faster by an aerator. Water
+##     changes give it a bump that fades over OXYGEN_SECONDS.
 ##   evaporation: the open tank loses water, faster when it's warm and the air is dry (about 1-2 % a
 ##     day, as a real one does; overnight, at lights out, it loses NIGHT_SHARE of a day's worth). The salt stays
 ##     behind, so the level drops and the salinity climbs. And it undoes a water change: while the water
-##     turns over, the cabin's CO2-heavy air dissolves back in and the oxygen drains off again, so pH and
-##     oxygen drift back toward where the cabin pushes them (PH_CABIN, OXYGEN_CABIN), DRIFT_LITRES of
-##     evaporation at a time. Water changes buy time; the lasting fixes are the crafted ones (#35).
+##     turns over, the cabin's CO2-heavy air dissolves back in, so the pH drifts back toward where the
+##     cabin pushes it (PH_CABIN, plus what the sea lettuce adds), DRIFT_LITRES of evaporation at a
+##     time. Water changes buy time; the lasting fixes cut what's behind the problem (reef_fixes.gd).
 ##   PURE WATER (from the UV purifier, room/water_filter.gd) in a tank slot is a top-off: it puts back
 ##     what evaporated, so the level rises and the salinity falls. It has no salt and no buffer, so it
 ##     does nothing for pH (it thins the buffer a little).
@@ -28,7 +32,9 @@ const SALINITY := 3
 const LEVEL := 4
 const FULL_LITRES := 260.0              # the tank at 100 %
 const JUG_LITRES := 20.0
-const WARM_PER_DEGREE := 1.0 / 420.0    # degC a second, per degC the cabin is warmer than the water
+const WARM_PER_DEGREE := 1.0 / 420.0    # degC a second, per degC between the cabin and the water
+const LAMP_HEAT := 0.4                  # degC the tank's lamp keeps it above the cabin
+const OXYGEN_SECONDS := 300.0           # time constant of the oxygen settling (shorter with an aerator)
 const TEMP_CAP := 34.0                  # the gauge's top: the water stops climbing here
 ## A warm, open reef tank loses about 1-2 % of its water a day: 4 L of 260 at EVAP_TEMP in half-saturated
 ## air, doubling every EVAP_SPAN degC warmer and in proportion to how dry the air is. Topping off every
@@ -41,8 +47,7 @@ const NIGHT_SHARE := 0.4                # lights out to morning (pendant.gd) eva
 const MIN_LEVEL := 60.0                 # % the water can't evaporate below (weeks of neglect)
 const FULL_MARGIN := 0.5                # litres short of full that still counts as full
 const DRIFT_LITRES := 3.0               # evaporating this much takes pH and oxygen ~63 % back
-const PH_CABIN := 7.74                  # where the cabin's air holds the pH...
-const OXYGEN_CABIN := 3.6               # ...and the oxygen, mg/L
+const PH_CABIN := 7.74                  # where the cabin's air holds the pH
 const NEW_SALINITY := 35.0              # freshly mixed seawater
 const NEW_PH := 8.2
 const NEW_OXYGEN := 6.8
@@ -66,15 +71,22 @@ func litres() -> float:
 
 ## per frame, from main.gd. delta in seconds.
 func update(delta: float) -> void:
-	var r: Array = _main.tank_panel.readings
-	var climate = _main.climate
-	var temp: float = r[TEMP].value
-	if climate.temp > temp and temp < TEMP_CAP:
-		r[TEMP].value = minf(temp + (climate.temp - temp) * WARM_PER_DEGREE * delta, minf(climate.temp, TEMP_CAP))
-	evaporate(evap_rate() * delta)
-	if GameState.day != _day:           # the night just passed: its share of a day's evaporation
+	if GameState.day != _day:           # the night just passed: its share of a day
 		_day = GameState.day
-		evaporate(evap_rate() * DAY_SECONDS * NIGHT_SHARE)
+		_settle(DAY_SECONDS * NIGHT_SHARE)
+	_settle(delta)
+
+
+## seconds of the cabin working on the water
+func _settle(seconds: float) -> void:
+	var r: Array = _main.tank_panel.readings
+	var fixes = _main.reef_fixes
+	var goal: float = minf(_main.climate.temp + LAMP_HEAT, TEMP_CAP)
+	r[TEMP].value += (goal - r[TEMP].value) * (1.0 - exp(-seconds * WARM_PER_DEGREE))
+	r[TEMP].value -= fixes.take_ice_cooling()
+	var o2_goal: float = fixes.oxygen_goal(r[TEMP].value)
+	r[OXYGEN].value += (o2_goal - r[OXYGEN].value) * (1.0 - exp(-seconds * fixes.exchange() / OXYGEN_SECONDS))
+	evaporate(evap_rate() * seconds)
 
 
 ## litres a second evaporating now
@@ -84,7 +96,7 @@ func evap_rate() -> float:
 	return EVAP_PER_DAY / DAY_SECONDS * pow(2.0, (r[TEMP].value - EVAP_TEMP) / EVAP_SPAN) * dry
 
 
-## water out, salt stays, and the cabin's air takes back pH and oxygen
+## water out, salt stays, and the cabin's air takes back the pH
 func evaporate(lost: float) -> void:
 	var r: Array = _main.tank_panel.readings
 	var v := litres()
@@ -94,8 +106,7 @@ func evaporate(lost: float) -> void:
 	r[SALINITY].value *= v / (v - lost)
 	r[LEVEL].value = (v - lost) / FULL_LITRES * 100.0
 	var k := 1.0 - exp(-lost / DRIFT_LITRES)
-	r[PH].value += (PH_CABIN - r[PH].value) * k
-	r[OXYGEN].value += (OXYGEN_CABIN - r[OXYGEN].value) * k
+	r[PH].value += (PH_CABIN + _main.reef_fixes.ph_shift() - r[PH].value) * k
 
 
 ## an item went into a tank slot: a jerrycan of pure water or saltwater is poured in at once
@@ -103,7 +114,13 @@ func _on_slots_changed() -> void:
 	var panel = _main.tank_panel
 	for i in panel.contents.size():
 		var item: ItemData = panel.contents[i]
-		if item == null or not item.id in ["pure_water", "saltwater"]:
+		if item == null:
+			continue
+		if not item.id in ["pure_water", "saltwater"]:
+			if item.id in ["battery_aerator", "aerator", "ice_bottle", "sea_lettuce"]:
+				panel.contents[i] = null
+				if not _main.reef_fixes.install(item.id):      # not used: back into the inventory
+					_main.ui.inventory.fly(item, panel.slot_rect(i).get_center(), _main.clock)
 			continue
 		panel.contents[i] = null
 		if item.id == "saltwater":

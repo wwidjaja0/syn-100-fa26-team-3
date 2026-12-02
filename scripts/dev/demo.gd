@@ -141,7 +141,7 @@ const STEPS := [
 	[595, "point", Vector2(447, 130)], [603, "shot", "10e_fiche_zoomed_panning"],
 	[604, "close_box"], [608, "shot", "11_fiche_close_hover"], [609, "click"], [620, "shot", "12_back"],
 	[621, "hover", "cabinet", Vector2(0, -20)], [640, "shot", "13_hover_cabinet"], [641, "click"],
-	[700, "shot", "14_cabinet_open"],
+	[700, "shot", "14_cabinet_open"], [700.5, "leave_view"],
 	[701, "hover", "jar"], [720, "shot", "15_hover_jar"], [721, "click"], [728, "shot", "16_jar_flying"],
 	[745, "hover", "papers"], [765, "shot", "17_hover_papers"], [766, "click"],
 	[800, "point", Vector2(196, 255)], [815, "shot", "18_hover_slot"], [816, "click"],
@@ -237,7 +237,30 @@ const STEPS := [
   # lights out at the hanging lamp's pull chain: dark, the DAY 2 card, the morning
   [2660, "look", 2.0], [2670, "hover", "pendant"], [2685, "shot", "78_hover_pull_chain"],
   [2686, "click"], [2695, "shot", "79_lights_out"], [2755, "shot", "80_day_card"], [2835, "shot", "81_next_morning"],
-  [2836, "quit"],
+  # the reef's heat and oxygen (tank/reef_fixes.gd): put the lantern out, turn the feeder down
+  [2838, "leave_view"], [2840, "look", -4.2], [2850, "hover", "lantern"], [2862, "shot", "92_hover_lantern"],
+  [2863, "flag", "dlg_inspect_lantern_seen"], [2864, "hover", "lantern"], [2870, "click"], [2885, "shot", "93_lantern_out"],
+  [2886, "flag", "dlg_inspect_feeder_seen"], [2887, "hover", "feeder"], [2897, "shot", "94_hover_feeder"], [2898, "click"],
+  [2905, "hover", "airline"], [2915, "shot", "95_hover_airline"], [2916, "click"],
+  # the supply cabinet's shelves: an air pump, an ice pack, a bottle
+  [2935, "look", 3.0], [2945, "hover", "cabinet"], [2955, "click"], [2995, "shot", "96_cabinet_view"],
+  [2996, "supply_slot", 0], [2997, "click"], [3005, "supply_slot", 2], [3006, "click"], [3014, "supply_slot", 3],
+  [3015, "click"], [3030, "shot", "97_supplies_taken"], [3031, "supply_slot", 1], [3040, "shot", "98_hover_sea_lettuce"],
+  [3041, "point", Vector2(20, 12)], [3042, "click"],
+  # one plus one: the aerator and the ice bottle, then the spare battery from the dock to run the aerator
+  [3060, "craft2", "air_pump", "airline"], [3075, "craft2", "ice_pack", "bottle"],
+  [3090, "look", 1.2], [3100, "hover", "battery2"], [3110, "shot", "99_hover_spare_battery"], [3111, "click"],
+  [3130, "craft2", "aerator", "battery"], [3145, "give", "sea_lettuce"], [3150, "fixlog"],
+  # into the tank: aerator, ice bottle, and sea lettuce in place of the dying kelp
+  [3151, "pour", "battery_aerator"], [3152, "pour", "ice_bottle"], [3153, "pour", "sea_lettuce"], [3160, "fixlog"],
+  [3161, "look", -4.2], [3180, "hover", "tank"], [3190, "click"], [3228, "shot", "100_tank_with_fixes"],
+  [3229, "point", Vector2(20, 12)], [3230, "click"],
+  # report the fixes over the radio; the answers come on later mornings
+  [3240, "report_all"], [3241, "fixlog"], [3242, "day"], [3250, "fixlog"],
+  [3251, "look", 2.0], [3270, "shot", "101_radio_answer_waiting"], [3271, "answer_radio"], [3280, "answer_radio"],
+  [3290, "answer_radio"], [3300, "fixlog"], [3301, "day"], [3310, "answer_radio"], [3320, "answer_radio"],
+  [3330, "fixlog"], [3331, "day"], [3340, "fixlog"], [3341, "look", -4.2], [3360, "shot", "102_tank_days_later"],
+  [3361, "quit"],
 ]
 
 
@@ -344,6 +367,42 @@ func _do(s: Array, out: String) -> void:
 					main.tank_panel.contents[0] = it
 					main.tank_panel.changed.emit()
 					break
+		"craft2":                        # two carried items onto the workbench, and make what they make
+			var bench = main.workbench
+			bench.slots = [null, null]
+			for k in 2:
+				for it: ItemData in InventoryManager.inventory.items:
+					if it.id == s[2 + k]:
+						InventoryManager.remove_item(it)
+						bench.slots[k] = it
+						break
+			print("demo craft %s + %s -> %s" % [s[2], s[3], bench.result()])
+			bench.craft(Vector2(240, 135))
+		"leave_view":                    # straight back to the room from a close-up, no camera move
+			for v in main.views:
+				v.exit(main.clock)
+				v.t = 0.0
+		"supply_slot":                   # the cursor on one of the supply cabinet's shelves
+			main.cursor_override = main.supplies.slot_rect(s[2]).get_center()
+		"report_all":                    # report every fix over the radio
+			while main.fix_reports.unreported() != "":
+				main.fix_reports.report()
+				main.ui.dialogue.close()
+		"answer_radio":                  # answer the call waiting on the radio, if any
+			var d = main.ui.dialogue
+			if d.has_pending_radio():
+				print("demo radio @day %d: %s" % [GameState.day, d._pending_radio.get("id", "?")])
+				d.answer_pending_radio(main.clock)
+				d.close()
+		"day":                           # on to the next day, as lights out does
+			GameState.advance_day()
+		"fixlog":                        # print the reef fixes' state
+			var f = main.reef_fixes
+			var r: Array = main.tank_panel.readings
+			print("demo fixes @%d day %d: lantern=%s feeder_high=%s nutrients=%.2f aerator=%s(%.0fs) ice=%.2f lettuce=%s cabin=%.1f tank=%.1f o2=%.1f ph=%.2f inv=%s reported=%s queue=%d" % [
+				main.clock, GameState.day, f.lantern_lit, f.feeder_high, f.nutrients, f.aerator, f.aerator_left, f.ice,
+				f.lettuce, main.climate.temp, r[0].value, r[2].value, r[1].value,
+				InventoryManager.inventory.items.map(func(it): return it.id), main.fix_reports.reported, main.ui.dialogue._radio_queue.size()])
 		"give":                          # an item straight into the inventory
 			InventoryManager.add_item(InventoryManager.get_item(s[2]).duplicate())
 		"tank_level":                    # set the tank's water level, %

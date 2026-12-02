@@ -182,8 +182,9 @@ place('03_supply_cabinet_closed', 4.5, y_back=WALL_Y - 0.05, coll=cab_closed)
 # and under the left end of the weather-instrument board; its coax runs up beside the board
 place('02_emergency_weather_radio', BENCH_X - 0.28, y_back=WALL_Y - 0.05, on_surface='01_wooden_workbench')
 # the middle of the bench stays clear for the cutting mat (build_story.py), the crafting build grid:
-# the lantern sits in the back-right corner and the flashlight rides on the power station
-place('10_emergency_lantern', BENCH_X + 0.78, y=1.78, on_surface='01_wooden_workbench')
+# the lantern burns bright on top of the supply crates by the reef tank (scripts/room/reef_fixes.gd puts
+# it out for good); the flashlight rides on the power station
+place('10_emergency_lantern', -4.86, y=-0.50, on_surface='09_supply_crates')
 place('11_flashlight', 0.9, y=1.0, on_surface='04_portable_power_station', rot_z=12)
 # the lead-acid battery in its charging dock, on a crate left of the power station; the dock's
 # mains cord drops to the floor and runs up into the station's left AC socket
@@ -483,7 +484,7 @@ out = nt.nodes.new('ShaderNodeOutputMaterial')
 nt.links.new(em.outputs[0], out.inputs['Surface'])
 OUTLINE.use_backface_culling = True
 
-EMISSIVE = {'storm_window': ((0.25, 0.68, 1.0), 2.5), 'flame': ((1.0, 0.55, 0.15), 12), 'pendant_bulb': ((1.0, 0.75, 0.4), 15),
+EMISSIVE = {'storm_window': ((0.25, 0.68, 1.0), 2.5), 'flame': ((1.0, 0.60, 0.18), 30), 'pendant_bulb': ((1.0, 0.75, 0.4), 15),
             'lcd': ((0.35, 0.95, 0.75), 3), 'display': ((0.35, 0.95, 0.75), 3),
             'lens': ((1.0, 0.92, 0.7), 4), 'screen': ((0.35, 0.95, 0.75), 3),
             # status lights, animated by scripts/room/ambience.gd: the battery dock and the radio
@@ -606,7 +607,7 @@ def light(name, kind, loc, energy, color, target=None, **kw):
 lantern_root, lantern_meshes = placed['10_emergency_lantern']
 llo, lhi = world_bounds(lantern_meshes)
 light('lantern_glow', 'POINT', ((llo.x + lhi.x) / 2, (llo.y + lhi.y) / 2, llo.z + (lhi.z - llo.z) * 0.45),
-      90, (1.0, 0.55, 0.22), shadow_soft_size=0.05)
+      320, (1.0, 0.58, 0.24), shadow_soft_size=0.05)
 light('pendant_key', 'POINT', (PENDANT_X, 0.75, 2.3), 400, (1.0, 0.70, 0.38), shadow_soft_size=0.1)
 light('cabinet_fill', 'POINT', (4.25, 0.1, 1.5), 110, (1.0, 0.62, 0.32), shadow_soft_size=0.3)
 light('cool_front_fill', 'AREA', (-1.0, -3.0, 2.2), 160, (0.30, 0.55, 0.90), target=(0.0, 1.2, 0.8), size=5)

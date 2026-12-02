@@ -26,6 +26,13 @@ extends Node
 ## sack of reef salt by the cabinet (room/salt_bag.gd) gives REEF SALT, which cakes in damp air; the
 ## gauges above the workbench show the cabin's humidity and temperature (room/cabin_climate.gd). Pure
 ## water + salt on the workbench make SALTWATER; either goes in the tank's slots (tank/tank_water.gd).
+##
+## The reef's heat and oxygen (tank/reef_fixes.gd): the pressure lantern on the crates by the tank
+## and the auto-feeder on its hood are what's behind them; a first click looks, the next puts the
+## lantern out / turns the feeder down for good. The supply cabinet opens into a close-up of its
+## shelves (views/cabinet_view.gd, room/supplies.gd) with an air pump, sea lettuce, ice packs and
+## bottles; the airline tube on the floor by the tank and the spare battery in the dock go with them.
+## Fixes go in the tank's slots, and the radio then reports them (radio/fix_reports.gd).
 
 ## hover text per object group. Capitals, and only the pixel font's characters
 ## (A-Z 0-9 . , ' - : ? ! ( ) / + = %). Groups not listed here can't be hovered or clicked.
@@ -35,6 +42,7 @@ const LABELS := {
 	"lantern": "LANTERN", "instruments": "WEATHER GAUGES", "power": "POWER STATION", "filter": "UV PURIFIER",
 	"crates": "SUPPLY CRATES", "sandbags": "SANDBAGS", "flashlight": "FLASHLIGHT", "battery": "BATTERY",
 	"tank": "REEF TANK", "tank_gauges": "TANK GAUGES", "pendant": "PULL CHAIN: LIGHTS OUT", "jug": "JERRYCAN", "salt": "REEF SALT MIX",
+	"battery2": "SPARE BATTERY", "feeder": "AUTO-FEEDER", "airline": "AIRLINE TUBE",
 }
 
 var _main: Node
@@ -64,7 +72,12 @@ func hoverable(group: String) -> bool:
 func label_for(group: String, held: ItemData) -> String:
 	var name: String = "CLOSE SHUTTERS" if group == "sky" else LABELS.get(group, "")
 	if group == "radio" and GameState.flag("radio_fixed"):
-		name = "INCOMING SIGNAL" if _main.ui.dialogue.has_pending_radio() else "CABIN LOG"
+		if _main.ui.dialogue.has_pending_radio():
+			name = "INCOMING SIGNAL"
+		elif _main.fix_reports.unreported() != "":
+			name = "REPORT THE FIX TO THE OTHER CABINS"
+		else:
+			name = "CABIN LOG"
 	elif group == "sandbags" and _main.leak.leaking():
 		name = "MOVE SANDBAG OVER THE HOLE"
 	elif group == "filter":
@@ -75,8 +88,14 @@ func label_for(group: String, held: ItemData) -> String:
 		name = _main.salt_bag.label()
 	elif group == "instruments":
 		name = _main.climate.label()
+	elif group == "lantern":
+		name = _main.reef_fixes.lantern_label()
+	elif group == "feeder":
+		name = _main.reef_fixes.feeder_label()
 	if held != null and group == "salt" and held.id == "salt":
 		return "PUT THE SALT BACK"
+	if held != null and group == "cabinet" and _main.supplies.stocks(held.id):
+		return "PUT THE %s BACK" % held.name
 	if held != null and name != "":
 		return "USE %s ON %s" % [held.name, name]
 	return name
@@ -98,11 +117,13 @@ func click(group: String) -> void:
 				_main.radio_view.enter(clock)    # main.gd calls inspect_broken_radio() once it settles
 			elif _main.ui.dialogue.has_pending_radio():
 				_main.ui.dialogue.answer_pending_radio(clock)
+			elif _main.fix_reports.unreported() != "":
+				_main.fix_reports.report()
 			else:
 				_main.ui.open_panel("journal", clock)
 				UiSounds.play("click")
 		"cabinet":
-			_main.cabinet.toggle()
+			_main.cabinet_view.enter(clock)      # the doors swing open as the camera moves in
 		"jar":
 			pick_up("jar", "jar")
 		"papers":
@@ -112,6 +133,14 @@ func click(group: String) -> void:
 			then_after_dialogue(pick_up.bind("speaker", "speaker"))
 		"battery":
 			pick_up("battery", "battery")
+		"battery2":
+			pick_up("battery2", "battery")
+		"airline":
+			pick_up("airline", "airline")
+		"lantern":
+			_main.reef_fixes.click_lantern()
+		"feeder":
+			_main.reef_fixes.click_feeder()
 		"bench":
 			_main.crafting.enter(clock)
 		"tank", "tank_gauges":
@@ -130,7 +159,7 @@ func click(group: String) -> void:
 			_main.pendant.pull()
 		"salt":
 			_main.salt_bag.click()
-		"lantern", "instruments", "power", "crates", "flashlight":
+		"instruments", "power", "crates", "flashlight":
 			_main.ui.dialogue.start("inspect_" + group)
 
 
@@ -147,6 +176,12 @@ func use_item(item: ItemData, group: String) -> bool:
 	if group == "salt" and item.id == "salt":
 		_main.salt_bag.put_back(item)
 		return true
+	if group == "cabinet" and _main.supplies.stocks(item.id):
+		_main.supplies.put_back(item)
+		return true
+	if group == "cabinet":
+		_main.cabinet_view.enter(_main.clock)
+		return true
 	return false
 
 
@@ -157,7 +192,7 @@ func radio_alert() -> bool:
 	if _main.landing_active or _main.active_view() != null:
 		return false
 	if GameState.flag("radio_fixed"):
-		return _main.ui.dialogue.has_pending_radio()
+		return _main.ui.dialogue.has_pending_radio() or _main.fix_reports.unreported() != ""
 	return GameState.flag("dlg_radio_hint_seen") or GameState.flag("inspected_radio")
 
 
@@ -179,7 +214,10 @@ func inspect_broken_radio() -> void:
 ## readings (both once-only dialogues, so later visits go straight to the panel)
 func inspect_tank() -> void:
 	say("inspect_tank")
-	then_after_dialogue(say.bind("inspect_tank_gauges"))
+	then_after_dialogue(func():
+		say("inspect_tank_gauges")
+		if _main.reef_fixes.kelp_here():
+			then_after_dialogue(say.bind("inspect_kelp")))
 
 
 ## start a monologue from data/dialogue.json, unless the scripted demo is running
