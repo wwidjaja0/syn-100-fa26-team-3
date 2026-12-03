@@ -31,6 +31,8 @@ extends Node
 ##   tank/tank_water.gd       the tank's water: warming, evaporation, top-offs and water changes
 ##   tank/reef_fixes.gd       the heat and oxygen behind the reef's trouble, and the player's fixes
 ##   radio/fix_reports.gd     reporting fixes to the other cabins, and their answers
+##   audio/soundscape.gd      the room's sounds: rain, the purifier, the tank, the radio, one-shots
+##   audio/music.gd           the music: the title theme, the cabin's pieces, night and morning
 ##   ui/overlay.gd            the pixel UI (its own node, UI/Overlay)
 ##   ui/start_menu.gd         the title screen (its own node, UI/StartMenu); calls start_game()
 ##   ui/pause_menu.gd         the pause / settings menu (its own node, UI/PauseMenu)
@@ -70,6 +72,8 @@ const ReefFixes := preload("res://scripts/tank/reef_fixes.gd")
 const FixReports := preload("res://scripts/radio/fix_reports.gd")
 const Supplies := preload("res://scripts/room/supplies.gd")
 const CabinetView := preload("res://scripts/views/cabinet_view.gd")
+const Soundscape := preload("res://scripts/audio/soundscape.gd")
+const Music := preload("res://scripts/audio/music.gd")
 const DebugMenu := preload("res://scripts/dev/debug_menu.gd")
 const Demo := preload("res://scripts/dev/demo.gd")
 
@@ -144,6 +148,8 @@ var reef_fixes: ReefFixes
 var fix_reports: FixReports
 var supplies: Supplies
 var cabinet_view: CabinetView
+var sounds: Soundscape
+var music: Music
 var views: Array[Node] = []             # every close-up view
 var debug_menu: DebugMenu
 var demo: Demo
@@ -240,6 +246,14 @@ func _ready() -> void:
 	post = PostProcess.new()
 	_add(post, "PostProcess")
 	post.setup(self, meta, screen, world_vp, mask_vp)
+	sounds = Soundscape.new()            # after the parts whose objects and state it listens to
+	_add(sounds, "Soundscape")
+	sounds.setup(self)
+	sounds.start()
+	music = Music.new()
+	_add(music, "Music")
+	music.setup(self)
+	music.title()
 	debug_menu = DebugMenu.new()
 	_add(debug_menu, "DebugMenu")
 	debug_menu.setup(self)
@@ -288,6 +302,7 @@ func _process(delta: float) -> void:
 	fix_reports.update()
 	pendant.update()
 	fish_tank.update()
+	sounds.update(delta)
 	post.update()
 	ui.queue_redraw()
 
@@ -371,6 +386,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_game() -> void:
 	landing_active = false
 	game_started_at = clock
+	music.start_game()
 	ui.visible = true
 	screen.material.set_shader_parameter("landing_amount", 0.0)
 	mouse_seen = false

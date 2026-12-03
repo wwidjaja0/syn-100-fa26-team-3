@@ -71,7 +71,10 @@ func click(p: Vector2, held: ItemData) -> bool:
 		bar.held = null
 		InventoryManager.remove_item(held)
 		filled[id] = held
-		UiSounds.play("pick")
+		if id == "battery":
+			_main.sounds.play("clunk", "radio")
+		else:
+			UiSounds.play("pick")
 		changed.emit()
 		if filled.size() == SLOTS.size():
 			GameState.set_flag("radio_fixed")

@@ -152,6 +152,7 @@ func top_off() -> float:
 	r[OXYGEN].value += (PURE_OXYGEN - r[OXYGEN].value) * f
 	r[PH].value -= PURE_PH_DROP * add / JUG_LITRES
 	r[LEVEL].value = (v + add) / FULL_LITRES * 100.0
+	_main.sounds.play("pour", "tank")
 	_main.interactions.say("tank_top_off")
 	return add
 
@@ -164,4 +165,5 @@ func water_change() -> void:
 	r[TEMP].value += (_main.climate.temp - r[TEMP].value) * f
 	r[PH].value += (NEW_PH - r[PH].value) * CHANGE_SHARE
 	r[OXYGEN].value += (NEW_OXYGEN - r[OXYGEN].value) * CHANGE_SHARE
+	_main.sounds.play("pour", "tank", 0.9)
 	_main.interactions.say("tank_water_change")

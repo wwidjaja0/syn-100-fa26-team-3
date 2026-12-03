@@ -268,8 +268,25 @@ const STEPS := [
 func _run(out: String) -> void:
 	for s in STEPS:
 		while _main.clock < s[0]:
+			_sound_log()
 			await get_tree().process_frame
 		await _do(s, out)
+
+
+var _sound_logged := -1e9
+
+
+## every 5 s of the clock: what the room's loops and the music are doing (audio/)
+func _sound_log() -> void:
+	if _main.clock - _sound_logged < 120.0:
+		return
+	_sound_logged = _main.clock
+	var lv: Dictionary = _main.sounds.levels
+	var parts := []
+	for k: String in lv:
+		if lv[k] > 0.01:
+			parts.append("%s=%.2f" % [k, lv[k]])
+	print("demo sound @%d: %s music=%s" % [_main.clock, " ".join(parts), _main.music.playing])
 
 
 func _do(s: Array, out: String) -> void:

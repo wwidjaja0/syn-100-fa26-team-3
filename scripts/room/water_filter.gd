@@ -18,6 +18,8 @@ extends Node
 
 const MIN_RAIN := 0.05                  # less rain than this and the gutter stays dry
 const OPEN_ENOUGH := 0.6                # shutters.value at which the window counts as open
+signal dripped(fill: float)             # a drop fell into the jerrycan (audio/soundscape.gd)
+
 const FILL_SECONDS := 80.0              # filling the 20 L jerrycan in a downpour (rain 1)
 const DRIP_FRAMES := 6.0                # a drop falls from the tube this often while it runs
 const LAMP_ENERGY := 3.0                # the UV window's glow while it runs
@@ -130,7 +132,10 @@ func update(delta: float) -> void:
 	if dripping:
 		fill = minf(fill + _main.weather.rain() * delta / FILL_SECONDS, 1.0)
 	if _drip:
+		var was := _drip.visible
 		_drip.visible = dripping and fmod(_main.clock, DRIP_FRAMES) < DRIP_FRAMES * 0.5
+		if was and not _drip.visible and dripping:        # the drop has fallen: it lands
+			dripped.emit(fill)
 	if _gutter_water:
 		_gutter_water.visible = on
 	if _lamp != "":

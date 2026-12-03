@@ -90,7 +90,7 @@ func click() -> void:
 		item.name = "CAKED REEF SALT"
 		item.icon = CAKED_ICON
 	bar.fly(item, _main.picker.screen_point("salt"), _main.clock)
-	UiSounds.play("pick")
+	_main.sounds.play("scoop", "salt")
 	GameState.set_flag("took_salt")
 	if cake >= _main.workbench.CAKED_AT:
 		_main.interactions.say("salt_caked")
@@ -101,4 +101,4 @@ func click() -> void:
 ## the scoop used on the sack: it goes back in (the sack's caking is the sack's, so nothing else changes)
 func put_back(item: ItemData) -> void:
 	InventoryManager.remove_item(item)
-	UiSounds.play("pick")
+	_main.sounds.play("scoop", "salt", 0.85)

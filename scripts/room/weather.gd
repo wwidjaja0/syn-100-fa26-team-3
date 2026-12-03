@@ -81,6 +81,8 @@ const PRESETS := {
 	},
 }
 const SKY_MATS := ["storm_window_emit", "wall_hole_view"]   # the window, and the hole under it
+signal struck                           # lightning (audio/soundscape.gd plays its thunder)
+
 const FLASH_FRAMES := 5.0               # 24 fps frames a lightning flash takes to fade
 const FLASH_LIGHT := 3.0                # the window light's extra brightness at the flash's peak
 
@@ -178,6 +180,7 @@ func update(delta: float, clock: float) -> void:
 	# lightning: strikes at random, `lightning` a minute on average, each a bright flicker
 	if _rng.randf() < w.lightning / 60.0 * delta:
 		_flash_at = clock
+		struck.emit()
 	var age := clock - _flash_at
 	var flash := 0.0
 	if age < FLASH_FRAMES:

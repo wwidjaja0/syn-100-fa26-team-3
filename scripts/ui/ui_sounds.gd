@@ -17,7 +17,10 @@ extends Node
 ##   pick    an item was taken out of an inventory slot
 ##   tick    a slider moved a notch; the map zoomed a step
 ##   start   Start Game
-##   radio_in  a radio transmission starts
+##   radio_in  a radio transmission starts: the squelch opens (audio/squelch.ogg)
+##   radio_static  a call comes in and waits to be answered: a squelch break (the same file)
+## The room's own sounds (rain, the tank, the radio's hiss under a transmission, ...) are
+## audio/soundscape.gd's, and the music is audio/music.gd's.
 ##
 ## Speech: Undertale-style blips standing in for voice acting. Each character in
 ## data/dialogue.json has a "voice" (see add_voice), and the dialogue box calls speak(id) as
@@ -31,6 +34,7 @@ const ATTACK := 90.0                    # samples to fade in over (~4 ms)
 const RELEASE := 220.0                  # samples to fade out over (~10 ms)
 
 var _streams := {}
+var _volume_db := {}                    # sound -> dB, for the ones not made here (the blips are 0)
 var _players: Array[AudioStreamPlayer] = []
 var _next := 0
 var _voices := {}                       # character id -> [AudioStreamWAV, ...], one per pitch step
@@ -50,6 +54,11 @@ func _ready() -> void:
 		"radio_in": _blip([[980.0, 0.025], [620.0, 0.03], [840.0, 0.04]], 0.30),
 		"radio_static": _blip([[392.0, 0.04], [494.0, 0.05], [587.0, 0.09]], 0.18),
 	}
+	# the radio's squelch, made in pipeline/audio/make_audio.py: it opens as a transmission starts,
+	# and breaks once as a call comes in and waits (the red ! on the radio)
+	_streams["radio_in"] = load("res://audio/squelch.ogg")
+	_streams["radio_static"] = load("res://audio/squelch.ogg")
+	_volume_db = {"radio_in": -11.0, "radio_static": -13.0}
 	for i in VOICES:
 		var p := AudioStreamPlayer.new()
 		p.bus = &"SFX"
@@ -67,6 +76,7 @@ func play(sound: String) -> void:
 	var p := _players[_next]
 	_next = (_next + 1) % VOICES
 	p.stream = _streams[sound]
+	p.volume_db = _volume_db.get(sound, 0.0)
 	p.play()
 
 

@@ -258,6 +258,6 @@ func install(id: String) -> bool:
 			_main.fix_reports.record("lettuce")
 		_:
 			return false
-	UiSounds.play("pick")
+	_main.sounds.play("plop", "tank")
 	changed.emit()
 	return true
