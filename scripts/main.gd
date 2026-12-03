@@ -77,6 +77,10 @@ const CabinetView := preload("res://scripts/views/cabinet_view.gd")
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const Music := preload("res://scripts/audio/music.gd")
 const Intro := preload("res://scripts/intro/intro.gd")
+const Crafting_ := preload("res://scripts/crafting/crafting.gd")
+## props still in assets/shelter.glb that the game has dropped: the jar of dried mushrooms and the
+## rolling papers on the workbench. main.gd takes them out of the room at start-up.
+const REMOVED_PROPS := ["jar", "papers"]
 const DebugMenu := preload("res://scripts/dev/debug_menu.gd")
 const Demo := preload("res://scripts/dev/demo.gd")
 
@@ -180,6 +184,12 @@ func _ready() -> void:
 	_add(picker, "ObjectPicker")
 	picker.setup(self, meta, room, mask_vp, camera)
 	picker.prepare_targets(room)         # window frame joins the shutters, before materials number groups
+	for g: String in REMOVED_PROPS:      # still in the Blender export, no longer in the game
+		var n: Node = picker.groups.get(g)
+		if n != null:
+			n.get_parent().remove_child(n)
+			n.free()
+		picker.groups.erase(g)
 	materials = RoomMaterials.new()
 	_add(materials, "RoomMaterials")
 	materials.setup(room, meta, picker.group_of, compat)
@@ -534,6 +544,11 @@ func _check_dialogue_triggers() -> void:
 			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
 		ui.dialogue.start("leak_noticed")
 
+	# 2b. The first thing picked up that goes into a recipe: point the player at the workbench
+	if not GameState.flag("dlg_craft_hint_seen") and _holding_ingredient() and not ui.dialogue.is_active() \
+			and ui.panel == "" and active_view() == null and not ui.inventory.flying() and not pendant.busy():
+		ui.dialogue.start("craft_hint")
+
 	# 3. The tutorial's wrap-up, once every stop is done and the player is back in the room
 	if not GameState.flag("dlg_tutorial_complete_seen") and interactions.tutorial_done() \
 			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
@@ -552,6 +567,15 @@ func _check_dialogue_triggers() -> void:
 			radio_hint_triggered = true
 			if not GameState.flag("radio_fixed") and not GameState.flag("inspected_radio"):
 				ui.dialogue.start("hint_use_radio")
+
+
+## the inventory has something the workbench can craft with (an ingredient in crafting.gd's RECIPES)
+func _holding_ingredient() -> bool:
+	for it: ItemData in InventoryManager.inventory.items:
+		for need: Array in Crafting_.RECIPES.values():
+			if it.id in need:
+				return true
+	return false
 
 
 ## a left click: the UI gets it first, then an open close-up view, then the room

@@ -115,42 +115,6 @@ ICON_COLORS = {
     'V': (0.36, 0.74, 0.26), 'Q': (0.62, 0.88, 0.42),
 }
 ICONS = {
-    'jar': ["..KKKKKKKK..",
-            "..KRRRRRRK..",
-            ".KKKKKKKKKK.",
-            ".KGGGGGGGGK.",
-            ".KGBBBGBBBK.",
-            ".KBBBBBBBBK.",
-            ".KGCBBCBBGK.",
-            ".KGCGGCGBBK.",
-            ".KBBBBBBBBK.",
-            ".KGGBBBCGGK.",
-            ".KGGGGGGGGK.",
-            "..KKKKKKKK.."],
-    'papers': ["............",
-               "...KKKKKK...",
-               "...KWWWWK...",
-               ".KKKWWWWKKK.",
-               ".KOOOOOOOOK.",
-               ".KOYYYYYYOK.",
-               ".KOYOOOOYOK.",
-               ".KOYYYYYYOK.",
-               ".KOOOOOOOOK.",
-               ".KOOOOOOOOK.",
-               ".KKKKKKKKKK.",
-               "............"],
-    'cig': ["..........S.",
-            "........S...",
-            ".........S..",
-            "........S...",
-            "............",
-            "KKKKKKKKKKK.",
-            "KTTWWWBWWEKK",
-            "KTTWWBWWWEEK",
-            "KKKKKKKKKKK.",
-            "............",
-            "............",
-            "............"],
     'speaker': ["........KK..",
                 "......KKMK..",
                 "....KKMMMK..",
@@ -342,7 +306,7 @@ ICONS = {
         "....KKKK....",
     ],
 }
-ITEM_NAMES = {'jar': 'DRIED MUSHROOMS', 'papers': 'ROLLING PAPERS', 'cig': 'SHROOM CIGARETTE', 'speaker': 'PA SPEAKER'}
+ITEM_NAMES = {'speaker': 'PA SPEAKER'}
 
 
 def draw_icon(img, name, x, y, scale=1):

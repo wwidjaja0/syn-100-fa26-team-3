@@ -1,5 +1,5 @@
 {
-  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); a monologue's optional 'look' names the room object each line is about, and the camera pans to it (room_camera.gd); intro_story plays over the intro's scenes (scripts/intro/intro.gd: a line per beat, some beats silent), intro_wake once the player is in the cabin; story_cues holds the objective texts for the cues to come. Characters' voices are ui_sounds.gd add_voice() settings (the stations speak in formant babble: London deep and measured, San Diego high with surfer uptalk). A radio entry's 'station' (an id in data/stations.json) marks that station on the microfiche when the call plays.",
+  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); craft_hint the first time the player holds a recipe ingredient (main.gd); a monologue's optional 'look' names the room object each line is about, and the camera pans to it (room_camera.gd); intro_story plays over the intro's scenes (scripts/intro/intro.gd: a line per beat, some beats silent), intro_wake once the player is in the cabin; story_cues holds the objective texts for the cues to come. Characters' voices are ui_sounds.gd add_voice() settings (the stations speak in formant babble: London deep and measured, San Diego high with surfer uptalk). A radio entry's 'station' (an id in data/stations.json) marks that station on the microfiche when the call plays.",
   "_characters_note": "Who can speak. 'character' on an entry says who speaks its lines (default: you); a line can also be {\"who\": id, \"text\": ...}. 'voice' is the Undertale-style blip standing in for voice acting (see UiSounds.add_voice); 'every' is letters per blip. 'portrait' (optional) is a PNG strip of idle | talking | blinking frames; without one, scripts/ui/portraits.gd draws a placeholder.",
   "characters": {
     "you": {
@@ -639,6 +639,17 @@
       "lines": [
         "THE FISH ARE SWIMMING AROUND AGAIN, AND THEIR COLOUR'S COMING BACK.",
         "THE WATER'S COOLER AND THERE'S AIR IN IT. THAT WAS CLOSE."
+      ]
+    },
+    "craft_hint": {
+      "look": ["bench", "bench"],
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "THE WORKBENCH",
+      "once_flag": "dlg_craft_hint_seen",
+      "lines": [
+        "THIS COULD COME IN HANDY. I CAN PROBABLY USE THAT WORKBENCH TO CRAFT THESE INTO SOMETHING USEFUL.",
+        "TWO THINGS ON THE CUTTING MAT AT A TIME. LET'S SEE WHAT FITS TOGETHER."
       ]
     },
     "tutorial_cabinet_opened": {

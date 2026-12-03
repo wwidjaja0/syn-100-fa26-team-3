@@ -9,6 +9,7 @@ runs in the browser (see "Play in the browser").
 | You want to... | Read |
 |---|---|
 | Play it or run it from the editor | [Quick start](#quick-start) and [Controls](#controls) below |
+| Every problem and its fix, printable (spoilers) | [`docs/FIX_GUIDE.pdf`](docs/FIX_GUIDE.pdf), built by `pipeline/docs/make_fix_guide.py` (needs reportlab) |
 | Understand how the game code fits together | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Add something: an interactable object, an item, a station, a prop, a close-up view | [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Make art, props or UI graphics | [`ASSET_GUIDE.md`](ASSET_GUIDE.md) (the look's rules and hard numbers) |
@@ -93,12 +94,14 @@ What's in the room so far:
     lifts the pH and takes up some of the rot while it grows, then falls apart two days later (a local fix).
 - **Reporting fixes** (`scripts/radio/fix_reports.gd`): once the radio works, a red ! marks it after each fix;
   click it to tell the other cabins. Quick fixes get a reply the next morning saying why they won't scale; source
-  fixes get silence the next day and good news the day after.- **Dried mushrooms, rolling papers, PA speaker, battery:** click to pick them up into the inventory (the speaker
+  fixes get silence the next day and good news the day after.
+- **PA speaker, battery:** click to pick them up into the inventory (the speaker
   gets a line of thought first, then goes into the inventory once it closes). The battery is one of two lead-acid
   batteries standing in a charging dock on a crate, left of the power station (the other is the spare, for the
   aerator): the dock's light blinks green while they charge and stays green once they're full. The ham radio has a red light: dark while it's broken, red once it
   has power, blinking while a call waits.
-- **Workbench:** the crafting view, looking straight down on the cutting mat. Crafting is one plus one: put two
+- **Workbench:** the first time you pick up something that goes into a recipe, the player says the workbench could
+  make something of it and the view pans over to it. The crafting view, looking straight down on the cutting mat. Crafting is one plus one: put two
   things in the two slots (hold one and click a slot, or drag it); click a slot again to take it back. When the two
   make something, it appears in the big slot right of the mat; click it to make it. PURE WATER + REEF SALT make
   SALTWATER; AIR PUMP + AIRLINE TUBE make an AERATOR, and that + a BATTERY a BATTERY AERATOR; ICE PACK + PLASTIC
@@ -178,8 +181,8 @@ scripts/
 shaders/
   toon.gdshader                     every 3D surface, plus the object-id mask pass
   post.gdshader                     toon banding, dither, 42-colour palette, hover outline, heat
-items/                              one ItemData .tres per item (jar, papers, cig, speaker, battery,
-                                    pure_water, salt, saltwater)
+items/                              one ItemData .tres per item (speaker, battery, pure_water, salt,
+                                    saltwater, the reef fixes and their parts)
 data/stations.json                  radio stations and the map areas printed at the start (placeholders)
 assets/                             shelter.glb (the room), scene_meta.json, palette.json   [generated]
 ui/                                 font, cursors, item icons, microfiche sheets            [generated]

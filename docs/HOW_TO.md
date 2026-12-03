@@ -55,9 +55,9 @@ The player clicks a slot to hold an item, then clicks an object (or drags the it
 
 ```gdscript
 func use_item(item: ItemData, group: String) -> bool:
-    if item.id == "jar" and group == "filter":
+    if item.id == "bottle" and group == "filter":
         InventoryManager.remove_item(item)     # used up
-        GameState.set_flag("filter_baited")
+        GameState.set_flag("bottle_filled")
         return true
     return false
 ```
@@ -117,7 +117,7 @@ if GameState.flag("radio_fixed"): ...
 GameState.advance_day()                  # day += 1, emits GameState.changed (the hanging lamp does this)
 ```
 
-Name flags as plain facts (`window_opened`, `took_jar`). Things the player carries go through `InventoryManager`, not
+Name flags as plain facts (`window_opened`, `took_battery`). Things the player carries go through `InventoryManager`, not
 flags.
 
 ## Add a prop to the room
@@ -185,7 +185,7 @@ path clear of the pendant lamp (see the asset guide).
 2. Add a line to `RECIPES` in `scripts/crafting/crafting.gd`, the result's item id → its two ingredients' ids
    (crafting is one plus one; either order works):
    ```gdscript
-   "cig": ["jar", "papers"],
+   "ice_bottle": ["ice_pack", "bottle"],
    ```
    The recipes so far: `saltwater` (pure water + salt), `aerator` (air pump + airline), `battery_aerator`
    (aerator + battery), `ice_bottle` (ice pack + bottle).

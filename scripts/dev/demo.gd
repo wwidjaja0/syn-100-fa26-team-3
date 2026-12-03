@@ -112,6 +112,13 @@ func _intro(out: String) -> void:
 		if _main.ui.dialogue.is_active() and _main.ui.dialogue.current_line_idx == 0 and _main.ui.dialogue.line_typed():
 			_main.ui.dialogue.skip_or_advance()
 	await _shot_now(out, "intro_cabin")
+	# the first recipe ingredient picked up: the player points the view at the workbench
+	_main.ui.dialogue.close()
+	_main.leak.plug()
+	InventoryManager.add_item(InventoryManager.get_item("ice_pack").duplicate())
+	for f in 220:
+		await get_tree().process_frame
+	await _shot_now(out, "craft_hint")
 	get_tree().quit()
 
 
@@ -232,8 +239,7 @@ const STEPS := [
 	[604, "close_box"], [608, "shot", "11_fiche_close_hover"], [609, "click"], [620, "shot", "12_back"],
 	[621, "hover", "cabinet", Vector2(0, -20)], [640, "shot", "13_hover_cabinet"], [641, "click"],
 	[700, "shot", "14_cabinet_open"], [700.5, "leave_view"],
-	[701, "hover", "jar"], [720, "shot", "15_hover_jar"], [721, "click"], [728, "shot", "16_jar_flying"],
-	[745, "hover", "papers"], [765, "shot", "17_hover_papers"], [766, "click"],
+	[701, "give", "ice_pack"], [721, "give", "bottle"], [728, "shot", "16_items_given"],
 	[800, "point", Vector2(196, 255)], [815, "shot", "18_hover_slot"], [816, "click"],
 	[817, "hover", "bench", Vector2(0, 20)], [840, "shot", "19_holding_over_bench"], [841, "click"],
 	[860, "point", Vector2(218, 255)], [870, "shot", "20_back_in_inventory"],
@@ -259,7 +265,7 @@ const STEPS := [
   [1471, "hover", "tank"], [1490, "shot", "43_hover_tank"],
   [1491, "hover", "tank_gauges"], [1510, "shot", "44_hover_gauges"], [1511, "click"],
   [1550, "shot", "45_tank_view"],
-  [1551, "hold", "jar"], [1552, "tank_slot", 0], [1556, "shot", "46_tank_slot_hover"], [1557, "click"],
+  [1551, "hold", "bottle"], [1552, "tank_slot", 0], [1556, "shot", "46_tank_slot_hover"], [1557, "click"],
   [1565, "shot", "47_tank_slot_filled"],
   [1566, "point", Vector2(20, 12)], [1567, "click"], [1605, "shot", "48_back_from_tank"],
 
@@ -533,7 +539,7 @@ func _do(s: Array, out: String) -> void:
 			main.cursor_override = main.workbench.SLOTS[s[2]].get_center()
 		"give_caked_pair":               # another jerrycan of pure water and a scoop of caked salt
 			for it: ItemData in InventoryManager.inventory.items.duplicate():
-				if it.id in ["salt", "saltwater", "jar", "papers", "speaker", "battery"]:
+				if it.id in ["salt", "saltwater", "ice_pack", "bottle", "speaker", "battery"]:
 					InventoryManager.remove_item(it)
 			InventoryManager.add_item(InventoryManager.get_item("pure_water").duplicate())
 			var caked: ItemData = InventoryManager.get_item("salt").duplicate()

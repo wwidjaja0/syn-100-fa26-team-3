@@ -133,7 +133,7 @@ All input lands in `main.gd`'s `_unhandled_input`. While the opening plays it on
 
 ## Object groups and the mask
 
-An **object group** is a set of meshes that hover, outline and click as one thing ("cabinet", "jar", "radio"...).
+An **object group** is a set of meshes that hover, outline and click as one thing ("cabinet", "battery", "radio"...).
 Groups are defined in `GROUPS` in `pipeline/godot/export_glb.py`. The exporter puts each group's meshes under a
 node called `grp_<name>` and writes the group list, in order, to `assets/scene_meta.json`.
 
@@ -235,8 +235,11 @@ cutting mat (`SLOTS`, the mat itself is only the backdrop) and what's in them (`
 
 A result can need time before it's usable: `ready_frames(out)` says how long, and `craft()` gives the result its
 own copy of the ItemData with metas `ready_at` (a clock frame) and `wait`. `inventory_bar.gd` draws such an item
-dimmed with a progress bar and won't let it be picked up until then. The one recipe so far is PURE WATER + REEF
-SALT = SALTWATER; salt caked past `CAKED_AT` takes up to `DISSOLVE_SECONDS` to dissolve, loose salt none.
+dimmed with a progress bar and won't let it be picked up until then. PURE WATER + REEF SALT = SALTWATER needs
+it: salt caked past `CAKED_AT` takes up to `DISSOLVE_SECONDS` to dissolve, loose salt none.
+
+The first time the inventory holds an ingredient of any recipe, back in the room with nothing else up,
+`main._check_dialogue_triggers()` plays "craft_hint", whose `look` pans the camera to the workbench.
 
 ## Fixing the radio
 

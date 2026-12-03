@@ -7,7 +7,7 @@ signal changed
 signal station_contacted(id: String)
 
 var day := 1
-var flags := {}                            # e.g. "fiche_seen", "window_opened", "took_jar", "hole_plugged"
+var flags := {}                            # e.g. "fiche_seen", "window_opened", "took_battery", "hole_plugged"
 var stations := {}                         # id -> {callsign, name, lat, lon, problems}, from data/stations.json
 var contacted: Array[String] = []          # station ids, in the order they were reached
 ## everything the player has heard or looked into.

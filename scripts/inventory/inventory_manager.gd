@@ -1,14 +1,14 @@
 extends Node
 ## What the player is carrying. Autoload singleton, reachable anywhere as `InventoryManager`.
 ##
-## Items are ItemData resources, one file per item in res://items/ (for example items/jar.tres).
+## Items are ItemData resources, one file per item in res://items/ (for example items/battery.tres).
 ## The pixel inventory bar (scripts/ui/inventory_bar.gd) draws this list; it never stores items itself.
 ##
 ## Typical use:
-##     var jar: ItemData = InventoryManager.get_item("jar")
-##     if InventoryManager.add_item(jar): ...      # false when all MAX_ITEMS slots are full
-##     if InventoryManager.has_item(jar): ...
-##     InventoryManager.remove_item(jar)           # e.g. when an item is used up
+##     var battery: ItemData = InventoryManager.get_item("battery")
+##     if InventoryManager.add_item(battery): ...      # false when all MAX_ITEMS slots are full
+##     if InventoryManager.has_item(battery): ...
+##     InventoryManager.remove_item(battery)           # e.g. when an item is used up
 ##     InventoryManager.clear()                    # a new game
 
 ## emitted after every add or remove
@@ -20,7 +20,7 @@ const ITEM_DIR := "res://items/"
 var inventory: InventoryData = InventoryData.new()
 
 
-## the ItemData for an id: get_item("jar") loads res://items/jar.tres
+## the ItemData for an id: get_item("battery") loads res://items/battery.tres
 func get_item(id: String) -> ItemData:
 	return load(ITEM_DIR + id + ".tres") as ItemData
 
