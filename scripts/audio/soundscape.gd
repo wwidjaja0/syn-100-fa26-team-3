@@ -150,8 +150,17 @@ func update(delta: float) -> void:
 	var room_level := TITLE_LEVEL if m.landing_active else 1.0
 	var night: float = 1.0 - (1.0 - NIGHT_LEVEL) * m.pendant.blackout()
 	var k := 1.0 - exp(-EASE * delta)
+	var intro: bool = m.intro.playing
+	if intro:                                    # the opening: its scene's weather, not the room
+		var outside: Dictionary = m.intro.sound_levels()
+		for name: String in target:
+			target[name] = outside.get(name, 0.0)
+		room_level = 1.0
+		night = 1.0
+		if _window_lowpass:
+			_window_lowpass.cutoff_hz = OPEN_HZ
 	for name: String in SOURCES:
-		var where := _where(SOURCES[name][0])
+		var where := Vector2(1.0, 0.0) if intro else _where(SOURCES[name][0])
 		var goal: float = target[name] * where.x * room_level
 		if SOURCES[name][0] != "window":
 			goal *= night

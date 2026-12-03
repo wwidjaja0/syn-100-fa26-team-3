@@ -39,6 +39,7 @@ func update() -> void:
 	# how hot it is: the weather's heat, more of it once the shutters have been open a while
 	_mat.set_shader_parameter("heat", _main.weather.heat(shutters.heat / shutters.MAX_HEAT))
 	_mat.set_shader_parameter("dim", _main.ui.panel_scale())                         # darken behind panels
+	_mat.set_shader_parameter("fade", _main.intro.fade)                              # the opening's dips to black
 	var s := int(clock / SHIMMER_FRAMES)
 	if s != _shimmer_step:
 		_shimmer_step = s

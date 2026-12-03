@@ -55,6 +55,24 @@
     820
    ]
   },
+  "w6_san_diego": {
+   "px_per_deg": 40,
+   "lat_top": 38.45,
+   "lon_left": -122.95,
+   "size": [
+    460,
+    460
+   ]
+  },
+  "g_london": {
+   "px_per_deg": 40,
+   "lat_top": 57.25,
+   "lon_left": -5.85,
+   "size": [
+    460,
+    460
+   ]
+  },
   "kl7_anchorage": {
    "px_per_deg": 40,
    "lat_top": 66.95,

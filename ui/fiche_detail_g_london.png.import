@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cax5asnos1jg1"
-path="res://.godot/imported/icon_cig.png-954c42479a594e7a0b872e90bd18d1ba.ctex"
+uid="uid://b635iybkoi8ph"
+path="res://.godot/imported/fiche_detail_g_london.png-19c662a9f588f356d22608c159ce460e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icon_cig.png"
-dest_files=["res://.godot/imported/icon_cig.png-954c42479a594e7a0b872e90bd18d1ba.ctex"]
+source_file="res://ui/fiche_detail_g_london.png"
+dest_files=["res://.godot/imported/fiche_detail_g_london.png-19c662a9f588f356d22608c159ce460e.ctex"]
 
 [params]
 

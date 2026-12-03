@@ -5,8 +5,11 @@ extends RefCounted
 ## What it shows:
 ##   * the blank outline sheet, with the printed map showing through inside every revealed circle
 ##     (GameState.revealed: the Pacific Northwest from the start, then a patch per station reached);
-##   * a mark and callsign per contacted station (GameState.contacted); hovering one shows a card
-##     with that station's problems (data/stations.json);
+##   * the stations (data/stations.json). The story's stations ("story": true) are marked once their
+##     call comes in over the radio (GameState.contacted): a bold red mark and callsign with a radar
+##     blip pulsing round it, and the map turns to the newest one the next time it opens. Every other
+##     cabin on the network is a plain grey mark from the start (no outline), so the story's stand
+##     out. Hovering any mark shows a card with that station's problems;
 ##   * an overview of the whole sheet in the corner.
 ## Controls: drag or WASD / arrows to pan; mouse wheel, the title bar's - / + or the - / = keys to
 ## zoom; a click on a revealed area jumps straight to its 4x detail map.
@@ -30,9 +33,11 @@ const PAN_SPEED := 360.0                    # sheet px per second with WASD / ar
 const MARK_HIT := 6.0                       # px from a mark that counts as hovering it
 const CLICK_SLOP := 3.0                     # a press that moves less than this is a click, not a drag
 const REVEAL_SIDES := 64                    # polygon sides of a revealed circle
+const BLIP_FRAMES := 40.0                   # a story station's radar blip: one ring out every this many frames
+const BLIP_REACH := 11.0                    # px the ring grows to before it fades
 
 var map: MicroficheMap
-var hover_station := ""                     # contacted station under the cursor
+var hover_station := ""                     # marked station under the cursor
 var hover_area := ""                        # revealed area under the cursor (world levels only)
 var _overlay: Control
 var _drag = null                            # [cursor, offset] while the button is down
@@ -42,6 +47,7 @@ var _title: Color
 var _pencil: Color                          # revealed areas' dotted edge
 var _paper: Color                           # station cards
 var _ink: Color
+var _quiet: Color                           # the grey of stations not heard from
 
 
 func _init(overlay: Control, palette: Array) -> void:
@@ -52,6 +58,7 @@ func _init(overlay: Control, palette: Array) -> void:
 	_pencil = Px.palette_color(palette, Color8(99, 68, 50))
 	_paper = Px.palette_color(palette, Color8(249, 228, 177))
 	_ink = Px.palette_color(palette, Color8(63, 31, 14))
+	_quiet = Px.palette_color(palette, Color8(128, 118, 108))
 
 
 # ---------------------------------------------------------------- coordinates
@@ -87,15 +94,47 @@ func area_at(p: Vector2) -> String:
 	return map.area_at_latlon(map.window_latlon(p - VIEW.position))
 
 
-## the contacted station marked under a screen pixel, or ""
+## the marked station under a screen pixel, or "" (the story's stations first: they sit on top)
 func station_at(p: Vector2) -> String:
 	if not VIEW.has_point(p):
 		return ""
-	for id in GameState.contacted:
+	var ids := shown()
+	ids.reverse()
+	for id in ids:
 		var s: Dictionary = GameState.stations[id]
 		if screen_px(s.lat, s.lon).distance_to(p) <= MARK_HIT:
 			return id
 	return ""
+
+
+## a story station: part of the radio story, marked red once its call has come in
+static func is_story(id: String) -> bool:
+	return GameState.stations[id].get("story", false)
+
+
+## the stations on the map, in drawing order: every other cabin (grey), then the story's stations
+## whose calls have come in (red, on top)
+func shown() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in GameState.stations:
+		if not is_story(id):
+			out.append(id)
+	for id: String in GameState.contacted:
+		if is_story(id):
+			out.append(id)
+	return out
+
+
+## the panel is opening: turn to the newest story station not shown yet
+func opened() -> void:
+	for i in range(GameState.contacted.size() - 1, -1, -1):
+		var id: String = GameState.contacted[i]
+		if is_story(id) and not GameState.flag("map_shown_" + id):
+			GameState.set_flag("map_shown_" + id)
+			map.leave_detail()
+			var s: Dictionary = GameState.stations[id]
+			map.center_on(s.lat, s.lon)
+			return
 
 
 # ---------------------------------------------------------------- input
@@ -174,7 +213,7 @@ func draw(open: float, cur: Vector2) -> void:
 	_overlay.draw_texture_rect_region(blank[0], VIEW, blank[1])
 	_draw_revealed()
 	Px.frame(_overlay, VIEW.grow(1), Px.INK)
-	for id in GameState.contacted:
+	for id in shown():
 		_draw_mark(id)
 	_draw_overview()
 	if hover_station != "":
@@ -253,13 +292,22 @@ func _draw_mark(id: String) -> void:
 	if not VIEW.grow(-2).has_point(p):
 		return
 	var hot := id == hover_station
-	Px.ring(_overlay, p, 3.0, Px.INK)
-	Px.ring(_overlay, p, 2.0, Px.WHITE if hot else _mark)
-	_overlay.draw_rect(Rect2(p, Vector2.ONE), Px.WHITE if hot else _mark)
 	var label: String = s.callsign
 	var lp := p + Vector2(6, -4)
 	lp.x = minf(lp.x, VIEW.end.x - Px.text_width(label) - 2)
 	lp.y = clampf(lp.y, VIEW.position.y + 2, VIEW.end.y - 9)
+	if not is_story(id):                        # a cabin not heard from: plain grey, no outline
+		var c: Color = _ink if hot else _quiet
+		Px.ring(_overlay, p, 2.0, c)
+		Px.text(_overlay, label, lp, c)
+		return
+	var age := fmod(_overlay.main.clock, BLIP_FRAMES) / BLIP_FRAMES          # the radar blip
+	var reach := 3.0 + (BLIP_REACH - 3.0) * age
+	if age < 0.8 and VIEW.grow(-1).has_point(p + Vector2(reach, 0)) and VIEW.grow(-1).has_point(p - Vector2(reach, 0)):
+		Px.ring(_overlay, p, reach, _mark)
+	Px.ring(_overlay, p, 3.0, Px.INK)
+	Px.ring(_overlay, p, 2.0, Px.WHITE if hot else _mark)
+	_overlay.draw_rect(Rect2(p, Vector2.ONE), Px.WHITE if hot else _mark)
 	Px.text(_overlay, label, lp, Px.WHITE if hot else _mark, Px.INK)
 
 
@@ -281,7 +329,7 @@ func _draw_card(id: String) -> void:
 	Px.frame(_overlay, r, _pencil)
 	Px.frame(_overlay, r.grow(1), Px.INK)
 	for i in lines.size():
-		Px.text(_overlay, lines[i], at + Vector2(5, 4 + i * 9), _mark if i == 0 else _ink)
+		Px.text(_overlay, lines[i], at + Vector2(5, 4 + i * 9), (_mark if is_story(id) else _quiet) if i == 0 else _ink)
 
 
 ## the whole world in the window's corner, with where the window is and every station's mark
@@ -299,7 +347,10 @@ func _draw_overview() -> void:
 	var r := Rect2(at + a, (b - a).max(Vector2(2, 2))).intersection(Rect2(at, ts))
 	if r.size.x > 0 and r.size.y > 0:
 		Px.frame(_overlay, r, Px.WHITE)
-	for id in GameState.contacted:
+	for id in shown():
 		var s: Dictionary = GameState.stations[id]
 		var p := at + ((map.world_px(s.lat, s.lon) - o) / k).floor()
-		_overlay.draw_rect(Rect2(p, Vector2.ONE), _mark)
+		if is_story(id):
+			_overlay.draw_rect(Rect2(p - Vector2.ONE, Vector2(3, 3)), _mark)
+		else:
+			_overlay.draw_rect(Rect2(p, Vector2.ONE), _quiet)

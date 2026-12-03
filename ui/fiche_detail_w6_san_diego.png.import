@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://hen2bhupfrjm"
-path="res://.godot/imported/icon_jar.png-6cc8540ba4e83f0b2a02b59695ac029f.ctex"
+uid="uid://b2e5spqn4p8ee"
+path="res://.godot/imported/fiche_detail_w6_san_diego.png-a9d0d6ac427f597ecdb05efcae92ba6b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://ui/icon_jar.png"
-dest_files=["res://.godot/imported/icon_jar.png-6cc8540ba4e83f0b2a02b59695ac029f.ctex"]
+source_file="res://ui/fiche_detail_w6_san_diego.png"
+dest_files=["res://.godot/imported/fiche_detail_w6_san_diego.png-a9d0d6ac427f597ecdb05efcae92ba6b.ctex"]
 
 [params]
 

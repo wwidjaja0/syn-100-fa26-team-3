@@ -75,6 +75,8 @@ GROUPS = {
     'microfiche': kids('14_microfiche_reader'),
     'speaker': [o for o in objs['speaker_rig'].children_recursive if o.type == 'MESH'],
     'radio': radio,
+    # the jar of dried mushrooms and the rolling papers: dropped from the game, which takes these two
+    # groups out of the room at start-up (scripts/main.gd REMOVED_PROPS). Kept here so they stay removable.
     'jar': named('jar_'),
     'papers': named('papers_'),
     'bench': kids('01_wooden_workbench') + named('cutting_mat'),

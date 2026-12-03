@@ -38,7 +38,7 @@ extends Node
 ## (A-Z 0-9 . , ' - : ? ! ( ) / + = %). Groups not listed here can't be hovered or clicked.
 const LABELS := {
 	"shutters": "STORM SHUTTERS", "cabinet": "SUPPLY CABINET", "microfiche": "MICROFICHE MAP", "speaker": "PA SPEAKER",
-	"radio": "HAM RADIO (BROKEN)", "jar": "DRIED MUSHROOMS", "papers": "ROLLING PAPERS", "bench": "WORKBENCH",
+	"radio": "HAM RADIO (BROKEN)", "bench": "WORKBENCH",
 	"lantern": "LANTERN", "instruments": "WEATHER GAUGES", "power": "POWER STATION", "filter": "UV PURIFIER",
 	"crates": "SUPPLY CRATES", "sandbags": "SANDBAGS", "flashlight": "FLASHLIGHT", "battery": "BATTERY",
 	"tank": "REEF TANK", "tank_gauges": "TANK GAUGES", "pendant": "PULL CHAIN: LIGHTS OUT", "jug": "JERRYCAN", "salt": "REEF SALT MIX",
@@ -125,10 +125,6 @@ func click(group: String) -> void:
 				UiSounds.play("click")
 		"cabinet":
 			_main.cabinet_view.enter(clock)      # the doors swing open as the camera moves in
-		"jar":
-			pick_up("jar", "jar")
-		"papers":
-			pick_up("papers", "papers")
 		"speaker":
 			say("inspect_speaker")
 			then_after_dialogue(pick_up.bind("speaker", "speaker"))

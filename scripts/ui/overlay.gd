@@ -80,6 +80,8 @@ func open_panel(name: String, now: float) -> void:
 	panel = name
 	_panel_at = now
 	_closing_at = -1e9
+	if name == "fiche":
+		microfiche.opened()
 
 
 func close_panel() -> void:
@@ -206,6 +208,12 @@ func _draw() -> void:
 	var label := ""
 	var ui_hover := false
 
+	if main.intro.playing:              # the opening (intro/intro.gd): its bars and the monologue, nothing of the cabin
+		main.intro.draw(self)
+		if dialogue.is_active():
+			dialogue.draw(now, Vector2(-999, -999))
+		return
+
 	# while the view pans, a chevron on that edge shows it
 	var push: float = main.room_camera.push
 	if push < 0.0:
@@ -317,6 +325,9 @@ func _draw_tank_panel(cur: Vector2, live: bool) -> String:
 	Px.frame(self, r.grow(1), Px.INK)
 	Px.frame(self, r, panel_hi)
 	Px.text(self, "REEF TANK", r.position + Vector2(8, 7), Px.WHITE, Px.INK)
+	var fish: String = main.fish_health.label()                     # tank/fish_health.gd
+	Px.text(self, fish, Vector2(r.end.x - 8 - Px.text_width(fish), r.position.y + 7),
+			Px.WHITE if main.fish_health.state() == "OK" else warn_col, Px.INK)
 	for i in tank.readings.size():
 		var rd: Dictionary = tank.readings[i]
 		var v: float = tank.live_value(i)

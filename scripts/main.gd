@@ -30,6 +30,7 @@ extends Node
 ##   tank/tank_panel.gd       the tank close-up's live readings and item slots
 ##   tank/tank_water.gd       the tank's water: warming, evaporation, top-offs and water changes
 ##   tank/reef_fixes.gd       the heat and oxygen behind the reef's trouble, and the player's fixes
+##   tank/fish_health.gd      the fish: worn down by hot, airless water, dead in three days if left
 ##   radio/fix_reports.gd     reporting fixes to the other cabins, and their answers
 ##   audio/soundscape.gd      the room's sounds: rain, the purifier, the tank, the radio, one-shots
 ##   audio/music.gd           the music: the title theme, the cabin's pieces, night and morning
@@ -69,11 +70,17 @@ const SaltBag := preload("res://scripts/room/salt_bag.gd")
 const Pendant := preload("res://scripts/room/pendant.gd")
 const TankWater := preload("res://scripts/tank/tank_water.gd")
 const ReefFixes := preload("res://scripts/tank/reef_fixes.gd")
+const FishHealth := preload("res://scripts/tank/fish_health.gd")
 const FixReports := preload("res://scripts/radio/fix_reports.gd")
 const Supplies := preload("res://scripts/room/supplies.gd")
 const CabinetView := preload("res://scripts/views/cabinet_view.gd")
 const Soundscape := preload("res://scripts/audio/soundscape.gd")
 const Music := preload("res://scripts/audio/music.gd")
+const Intro := preload("res://scripts/intro/intro.gd")
+const Crafting_ := preload("res://scripts/crafting/crafting.gd")
+## props still in assets/shelter.glb that the game has dropped: the jar of dried mushrooms and the
+## rolling papers on the workbench. main.gd takes them out of the room at start-up.
+const REMOVED_PROPS := ["jar", "papers"]
 const DebugMenu := preload("res://scripts/dev/debug_menu.gd")
 const Demo := preload("res://scripts/dev/demo.gd")
 
@@ -145,11 +152,13 @@ var salt_bag: SaltBag
 var pendant: Pendant
 var tank_water: TankWater
 var reef_fixes: ReefFixes
+var fish_health: FishHealth
 var fix_reports: FixReports
 var supplies: Supplies
 var cabinet_view: CabinetView
 var sounds: Soundscape
 var music: Music
+var intro: Intro
 var views: Array[Node] = []             # every close-up view
 var debug_menu: DebugMenu
 var demo: Demo
@@ -164,6 +173,9 @@ func _ready() -> void:
 	fish_tank = FishTank.new()
 	_add(fish_tank, "FishTank")
 	fish_tank.build(self, room, meta, $WorldVP/Lights)   # adds its groups to meta.groups, so before the picker
+	intro = Intro.new()                  # the opening's 3D scenes: their materials too, before the styling
+	_add(intro, "Intro")
+	intro.setup(self, room, meta)
 
 	interactions = Interactions.new()
 	_add(interactions, "Interactions")
@@ -172,6 +184,12 @@ func _ready() -> void:
 	_add(picker, "ObjectPicker")
 	picker.setup(self, meta, room, mask_vp, camera)
 	picker.prepare_targets(room)         # window frame joins the shutters, before materials number groups
+	for g: String in REMOVED_PROPS:      # still in the Blender export, no longer in the game
+		var n: Node = picker.groups.get(g)
+		if n != null:
+			n.get_parent().remove_child(n)
+			n.free()
+		picker.groups.erase(g)
 	materials = RoomMaterials.new()
 	_add(materials, "RoomMaterials")
 	materials.setup(room, meta, picker.group_of, compat)
@@ -240,6 +258,9 @@ func _ready() -> void:
 	tank_water = TankWater.new()
 	_add(tank_water, "TankWater")
 	tank_water.setup(self)
+	fish_health = FishHealth.new()
+	_add(fish_health, "FishHealth")
+	fish_health.setup(self)
 	room_camera = RoomCamera.new()
 	_add(room_camera, "RoomCamera")
 	room_camera.setup(self, meta, room, camera, mask_cam)
@@ -280,6 +301,7 @@ func _process(delta: float) -> void:
 	clock += step
 	_read_cursor()
 	room_camera.update(delta)                     # pans; moves the close-up views; places the cameras
+	intro.update(delta)                           # the opening, while it plays, takes the cameras over
 	if ui.panel == "fiche":
 		ui.microfiche.update(cursor, delta, _pan_keys())
 	shutters.update()
@@ -288,18 +310,20 @@ func _process(delta: float) -> void:
 	_check_dialogue_triggers()
 	interactions.update()
 	_drive_web_mask()
-	var room_hover: bool = not landing_active and ui.panel == "" and not ui.over_ui(cursor) and not ui.inventory.flying() \
+	var room_hover: bool = not landing_active and not intro.playing and ui.panel == "" and not ui.over_ui(cursor) and not ui.inventory.flying() \
 			and active_view() == null
 	picker.update(cursor, step, room_hover)
 	ambience.update()
 	weather.update(delta, clock)
-	leak.update(delta)
-	water_filter.update(delta)
-	reef_fixes.update(delta)
-	climate.update(delta)
-	salt_bag.update(delta)
-	tank_water.update(delta)
-	fix_reports.update()
+	if not intro.playing:                         # the cabin's day starts once the player is in it
+		leak.update(delta)
+		water_filter.update(delta)
+		reef_fixes.update(delta)
+		climate.update(delta)
+		salt_bag.update(delta)
+		tank_water.update(delta)
+		fish_health.update(delta)
+		fix_reports.update()
 	pendant.update()
 	fish_tank.update()
 	sounds.update(delta)
@@ -329,6 +353,16 @@ func _input(event: InputEvent) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if landing_active:                   # start_menu.gd owns input until Start Game
+		return
+	if intro.playing:                    # the opening: click / Space / Enter for the next line, Esc skips it
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			click_at = clock
+			ui.dialogue.skip_or_advance()
+		elif event is InputEventKey and event.pressed and not event.echo:
+			if event.keycode in [KEY_SPACE, KEY_ENTER, KEY_KP_ENTER]:
+				ui.dialogue.skip_or_advance()
+			elif event.keycode == KEY_ESCAPE:
+				intro.skip()
 		return
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
@@ -386,15 +420,25 @@ func _unhandled_input(event: InputEvent) -> void:
 func start_game() -> void:
 	landing_active = false
 	game_started_at = clock
-	music.start_game()
 	ui.visible = true
 	screen.material.set_shader_parameter("landing_amount", 0.0)
 	mouse_seen = false
 	room_camera.hold_edge()
 	picker.hover = ""
 	picker.hover_t = 0.0
+	if not skip_intro_help and not suppress_auto_dialogue and intro.start():
+		return                           # music, the how-to card and the day wait for intro_done()
+	music.start_game()
 	if not skip_intro_help and not suppress_auto_dialogue:
 		pause_menu.open_intro_help()
+
+
+## the opening has ended (intro/intro.gd): into the cabin, as start_game() would have gone
+func intro_done() -> void:
+	game_started_at = clock
+	music.start_game()
+	room_camera.hold_edge()
+	pause_menu.open_intro_help()
 
 
 ## J or L, from the room or a close-up. A map or another panel keeps the key; Esc leaves that first.
@@ -486,7 +530,7 @@ func _check_dialogue_triggers() -> void:
 			if not landing_active and not suppress_auto_dialogue and not ui.dialogue.is_active():
 				ui.dialogue.start("radio_repaired")
 
-	if landing_active or suppress_auto_dialogue:
+	if landing_active or suppress_auto_dialogue or intro.playing:
 		return
 
 	# 1. Intro dialogue shortly after starting
@@ -499,6 +543,11 @@ func _check_dialogue_triggers() -> void:
 	if intro_triggered and leak.leaking() and not GameState.flag("dlg_leak_seen") and clock - game_started_at >= 36.0 \
 			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
 		ui.dialogue.start("leak_noticed")
+
+	# 2b. The first thing picked up that goes into a recipe: point the player at the workbench
+	if not GameState.flag("dlg_craft_hint_seen") and _holding_ingredient() and not ui.dialogue.is_active() \
+			and ui.panel == "" and active_view() == null and not ui.inventory.flying() and not pendant.busy():
+		ui.dialogue.start("craft_hint")
 
 	# 3. The tutorial's wrap-up, once every stop is done and the player is back in the room
 	if not GameState.flag("dlg_tutorial_complete_seen") and interactions.tutorial_done() \
@@ -518,6 +567,15 @@ func _check_dialogue_triggers() -> void:
 			radio_hint_triggered = true
 			if not GameState.flag("radio_fixed") and not GameState.flag("inspected_radio"):
 				ui.dialogue.start("hint_use_radio")
+
+
+## the inventory has something the workbench can craft with (an ingredient in crafting.gd's RECIPES)
+func _holding_ingredient() -> bool:
+	for it: ItemData in InventoryManager.inventory.items:
+		for need: Array in Crafting_.RECIPES.values():
+			if it.id in need:
+				return true
+	return false
 
 
 ## a left click: the UI gets it first, then an open close-up view, then the room

@@ -52,6 +52,7 @@ var style := "monologue"                # "monologue" or "radio"
 var speaker := ""                       # the header: who or what the box is showing
 var lines: Array = []
 var line_who: Array = []                # the character id saying each line
+var line_look: Array = []               # per line, the room object the camera pans to ("" stays put)
 var current_line_idx := 0
 
 var _dialogue_data: Dictionary = {}
@@ -128,6 +129,20 @@ func is_active() -> bool:
 	return active
 
 
+## the room object the current line is about (data/dialogue.json's "look"), for room_camera.gd to pan
+## to; "" for none
+func look_target() -> String:
+	if not active or closing or current_line_idx >= line_look.size():
+		return ""
+	return line_look[current_line_idx]
+
+
+## the current line is all on screen (intro/intro.gd moves on by itself once it has been read)
+func line_typed() -> bool:
+	return active and not closing and current_line_idx < lines.size() \
+			and _chars_shown >= String(lines[current_line_idx]).length()
+
+
 func is_radio_talking() -> bool:
 	return active and not closing and style == "radio"
 
@@ -147,10 +162,20 @@ func speaking() -> String:
 	return line_who[current_line_idx]
 
 
+## letters per syllable for a character's voice ("every", else VOICE_EVERY)
+func _voice_every(who: String) -> int:
+	return maxi(int(_characters.get(who, {}).get("voice", {}).get("every", VOICE_EVERY)), 1)
+
+
 ## letters and digits make a voice blip; spaces and punctuation are silent, as in Undertale
 func _voiced(ch: String) -> bool:
 	var c := ch.unicode_at(0)
 	return (c >= 65 and c <= 90) or (c >= 97 and c <= 122) or (c >= 48 and c <= 57)
+
+
+## a dialogue's data (data/dialogue.json), or {} if there's none by that id
+func entry(id: String) -> Dictionary:
+	return _dialogue_data.get(id, {})
 
 
 func start(id: String) -> bool:
@@ -175,6 +200,8 @@ func start_entry(entry: Dictionary, id := "") -> bool:
 		if GameState.flag(seen_flag):
 			return false
 		GameState.set_flag(seen_flag)
+	if entry.has("station"):                # a call from a station: it's marked on the microfiche
+		GameState.contact_station(entry.station)
 
 	active = true
 	closing = false
@@ -187,6 +214,8 @@ func start_entry(entry: Dictionary, id := "") -> bool:
 	var said_by: String = entry.get("character", PLAYER)
 	lines = []
 	line_who = []
+	line_look = []
+	var looks: Array = entry.get("look", [])          # optional, one room object per line
 	for line in entry.get("lines", []):
 		if line is Dictionary:
 			lines.append(line.get("text", ""))
@@ -194,6 +223,7 @@ func start_entry(entry: Dictionary, id := "") -> bool:
 		else:
 			lines.append(str(line))
 			line_who.append(said_by)
+		line_look.append(str(looks[line_look.size()]) if line_look.size() < looks.size() else "")
 	_right = ""
 	for who: String in line_who:
 		if who != PLAYER:
@@ -221,7 +251,8 @@ func close() -> void:
 
 ## the cabin log keeps the whole entry once it has been opened, including a line the player skips
 func _archive_current() -> void:
-	if _current_entry.is_empty():
+	if _current_entry.is_empty() or _current_entry.get("no_log", false):
+		_current_entry = {}
 		return
 	if not _current_entry.has("style"):
 		_current_entry["style"] = style
@@ -371,7 +402,13 @@ func update(clock: float, step: float) -> void:
 				var ch := current_text[i]
 				if _voiced(ch):
 					_sound_counter += 1
-					if _sound_counter % 2 == 0:
+					var who: String = line_who[current_line_idx] if current_line_idx < line_who.size() else PLAYER
+					if who != PLAYER and UiSounds.has_voice(who):
+						# the stations talk in their own voices (data/dialogue.json), a syllable every few letters
+						if _sound_counter % _voice_every(who) == 1 or _voice_every(who) == 1:
+							UiSounds.speak(who)
+							_mouth_until = clock + MOUTH_FRAMES * 2.0
+					elif _sound_counter % 2 == 0:
 						UiSounds.play("type_radio" if style == "radio" else "type_mono")
 						_mouth_until = clock + MOUTH_FRAMES
 				if ch in [".", ",", "!", "?", ":", "-"]:
