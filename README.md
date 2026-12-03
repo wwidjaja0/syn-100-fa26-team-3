@@ -54,7 +54,7 @@ What's in the room so far:
   (`scripts/room/weather.gd`): storm, rain, overcast, the coast's marine fog filling the valleys below, clear
   skies, and wildfire smoke. The weather is random: each holds a couple of minutes, then fades into another, and
   every new day starts on a new one. Day 1, the tutorial, starts in the storm and stays rainy (storm or rain).
-  The window's light into the room follows it. F9's W line steps through them in order.
+  The window's light into the room follows it. F9's WORLD page steps through them or picks one.
 - **The leak under the window:** the game starts in the storm with one sandbag thrown up on top of the pile, and
   the hole in the wall behind it open: water spills out over the bottom row and a puddle spreads across the floor
   (`scripts/room/leak.gd`). Once the cabin points it out, a red ! marks the sandbags; click them to drop the bag
@@ -149,10 +149,20 @@ settings' Music and SFX sliders set their volumes.
 Fullscreen can't switch while the game runs embedded in the editor's Game tab; turn off "Embed Game on Next Play"
 there, or run an exported build.
 
-**Debug menu (F9).** Press a number or click a line:
-1 contact the next station, 2 contact all stations, 3 reveal the whole map, 4 reset the map, 5 give all items,
-6 clear the inventory, 7 open/close the shutters, 8 open/close the cabinet, 9 next day, W next weather, 0 fix
-the radio (or light up its signal once fixed).
+**Debug menu (F9).** Seven pages; LEFT / RIGHT (or A / D, Tab) or a click on a tab changes page, and a line runs
+on its key (1-9, 0, then Q W E R T Y U I O P) or a click. The right-hand column shows the game's state live: frame
+rate and time speed, the day and weather, the cabin, the tank's readings and fixes, the fish, the radio, the items.
+
+| Page | What it does |
+|---|---|
+| STORY | replay or skip the intro, open/plug the leak, fix/break the radio, finish the tutorial, next day (instant or lights out), time speed x1/x4/x16, auto monologues on/off, forget seen dialogue, new game |
+| RADIO | contact the next or every station, reveal/reset the map, San Diego's or London's call now, random chatter, answer the waiting call, report fixes, bring due answers in now, open the map or the log |
+| REEF | each fix on and off (lantern, feeder, aerator, ice, sea lettuce), undo every fix, water all safe or as at the start, water change, top-off, nudge temperature, oxygen, pH and level |
+| FISH | healthy, stressed or sick; a day at the worst water; kill one or all; revive; freeze their clock |
+| ITEMS | give all or any one item, clear the bar, fill the jerrycan, restock the cabinet, cake/loosen the salt, charge the batteries |
+| WORLD | next weather or any weather, a lightning strike, shutters, cabinet, jump the camera to the tank, bench or speaker corner |
+| SOUND | play any dialogue or radio call, music track, sound effect, or a station's voice |
+
 Set `ENABLED` in `scripts/dev/debug_menu.gd` to `false` for a release.
 
 ## Repository map

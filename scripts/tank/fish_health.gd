@@ -37,6 +37,7 @@ const DIES_AT := [0.0, 0.32, 0.18, 0.08]
 const NAMES := ["CLOWNFISH", "YELLOW TANG", "BLUE CHROMIS", "BLUE CHROMIS"]
 
 var health := 1.0
+var frozen := false                     # the F9 menu stops their clock (they still show how they are)
 var dead: Array[bool] = []
 var _main: Node
 var _day := 1
@@ -87,6 +88,9 @@ func label() -> String:
 
 ## per frame, from main.gd (after tank_water.gd). delta in seconds.
 func update(delta: float) -> void:
+	if frozen:
+		_show()
+		return
 	var now := severity()
 	if GameState.day != _day:            # the night: the rest of the day goes at the night's water
 		_day = GameState.day

@@ -28,6 +28,7 @@ var _main: Node
 var _materials: Node
 var _lantern: OmniLight3D
 var _lantern_energy := 1.0
+var _lantern_base := 1.0                # the lantern's light as the scene has it (lantern_on() puts it back)
 var _radio_glow: OmniLight3D
 var _charge_led := ""                   # the dock's and the radio's light materials (numbered names)
 var _radio_led := ""
@@ -41,6 +42,7 @@ func setup(main: Node, lights: Node3D, materials: Node, lantern: OmniLight3D, co
 	_materials = materials
 	_lantern = lantern
 	_lantern_energy = lantern.light_energy
+	_lantern_base = _lantern_energy
 	_radio_glow = lights.get_node_or_null("radio_glow") as OmniLight3D
 	var led := main.room.find_child("charge_led_*", true, false) as Node3D
 	if led:
@@ -88,6 +90,11 @@ func update() -> void:
 
 
 ## the pressure lantern was put out for good (tank/reef_fixes.gd)
+## lit again (the F9 menu's undo)
+func lantern_on() -> void:
+	_lantern_energy = _lantern_base
+
+
 func lantern_off() -> void:
 	_lantern_energy = 0.0
 	_lantern.light_energy = 0.0

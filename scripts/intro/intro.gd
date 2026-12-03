@@ -21,6 +21,7 @@ const IntroWorld := preload("res://scripts/intro/intro_world.gd")
 const Px := preload("res://scripts/ui/pixel_draw.gd")
 
 const STORY := "intro_story"
+const STORY_FLAG := "dlg_intro_story_seen"   # its once_flag: played this game
 const FADE_OUT := 0.45                  # seconds to black between scenes...
 const FADE_IN := 0.7                    # ... and back
 const GLIDE := 2.0                      # seconds to glide onto the next shot in the same scene

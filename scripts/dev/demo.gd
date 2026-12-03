@@ -8,6 +8,8 @@ extends Node
 ##     godot --path . -- --demo screens --dialogue # the dialogue box: portraits, speakers, mid-line
 ##     godot --path . -- --demo screens --intro    # the opening: two shots of each of its beats
 ##     godot --path . -- --demo screens --voices   # each radio station saying a line -> voice_<id>.wav
+##     godot --path . -- --demo screens --debug    # every page of the F9 menu
+##     godot --path . -- --demo screens --debug-all  # presses every F9 command once (look for errors)
 ##
 ## Add --rendering-driver opengl3 (before --) to check the Compatibility renderer the web build uses.
 ## Compare the screenshots before and after a change to catch regressions.
@@ -45,6 +47,10 @@ func start_if_asked(main: Node) -> void:
 	main.cursor_override = Vector2(main.W / 2.0, main.H / 2.0)      # the real mouse may sit on an edge and pan
 	if args.has("--raw"):
 		_raw(out)
+	elif args.has("--debug-all"):
+		_debug_all(out)
+	elif args.has("--debug"):
+		_debug_pages(out)
 	elif args.has("--dialogue"):
 		_dialogues(out)
 	else:
@@ -166,6 +172,42 @@ func _voice_samples(out: String) -> void:
 func _shot_now(out: String, shot_name: String) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png(out.path_join(shot_name + ".png"))
+
+
+## every command on every page of the F9 menu, once each (but NEW GAME), printed as it runs
+func _debug_all(out: String) -> void:
+	var menu = _main.debug_menu
+	await _wait(10.0)
+	for p in menu.PAGES.size():
+		menu.page = p
+		var n: int = menu.commands().size()
+		for i in n:
+			menu.page = p
+			var cmds: Array = menu.commands()
+			if i >= cmds.size() or String(cmds[i][1]).begins_with("NEW GAME"):
+				continue
+			print("debug %s %d %s" % [menu.PAGES[p], i, cmds[i][1]])
+			menu.open = true
+			menu.run(i)
+			await _wait(3.0)
+			_main.ui.dialogue.close()
+			_main.ui.close_panel()
+			print("  -> ", menu._message)
+	await _shot_now(out, "debug_all_done")
+	get_tree().quit()
+
+
+## every page of the F9 menu, the cursor on its third line
+func _debug_pages(out: String) -> void:
+	var menu = _main.debug_menu
+	await _wait(10.0)
+	menu.open = true
+	for i in menu.PAGES.size():
+		menu.page = i
+		_main.cursor_override = Vector2(60, menu.BOX.position.y + 30 + 2 * menu.ROW + 4)
+		await _wait(4.0)
+		await _shot_now(out, "debug_%d_%s" % [i + 1, String(menu.PAGES[i]).to_lower()])
+	get_tree().quit()
 
 
 ## a plain lit frame (no post shader, no UI) and the object-id mask, for matching Blender's renders
