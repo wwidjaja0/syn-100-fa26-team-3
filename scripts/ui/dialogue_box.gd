@@ -366,14 +366,12 @@ func update(clock: float, step: float) -> void:
 			_chars_shown += CHARS_PER_FRAME * (step / 1.0)
 			var new_idx := mini(int(_chars_shown), current_text.length())
 
-			var who := speaking()
-			var every := maxi(int(_characters.get(who, {}).get("voice", {}).get("every", VOICE_EVERY)), 1)
 			for i in range(old_idx, new_idx):
 				var ch := current_text[i]
 				if _voiced(ch):
 					_sound_counter += 1
-					if (_sound_counter - 1) % every == 0:
-						UiSounds.speak(who)
+					if _sound_counter % 2 == 0:
+						UiSounds.play("type_radio" if style == "radio" else "type_mono")
 						_mouth_until = clock + MOUTH_FRAMES
 				if ch in [".", ",", "!", "?", ":", "-"]:
 					_pause_frames = PUNCTUATION_PAUSE
