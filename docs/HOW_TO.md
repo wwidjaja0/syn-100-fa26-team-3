@@ -184,6 +184,8 @@ path clear of the pendant lamp (see the asset guide).
    ```gdscript
    "cig": ["jar", "papers"],
    ```
+   The recipes so far: `saltwater` (pure water + salt), `aerator` (air pump + airline), `battery_aerator`
+   (aerator + battery), `ice_bottle` (ice pack + bottle).
    A bigger thing is built a step at a time: make `xy` from `x` and `y`, then `xyz` from `xy` and `z`.
    If the result should take time before it's usable, return the frames from `ready_frames(out)`.
 3. To react to it being made, check the flag `crafted_<id>` (`GameState.flag("crafted_cig")`) or connect to

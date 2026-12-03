@@ -15,8 +15,15 @@ extends Node
 ## once they're stressed by heat), too acidic (dissolved CO2) and short of oxygen (warm water holds
 ## less). The gauge board shows all three, and the chiller that should keep the water cool is dead.
 ##
-## Two object groups: "tank" (stand, tank, contents, chiller) and "tank_gauges" (the board). Their
-## labels and monologues are in room/interactions.gd and data/dialogue.json.
+## Four object groups: "tank" (stand, tank, contents, chiller), "tank_gauges" (the board), "feeder"
+## (the auto-feeder on the hood) and "airline" (a coil of airline tube hanging on the stand's door,
+## picked up for the aerator). Their labels and monologues are in room/interactions.gd and
+## data/dialogue.json.
+##
+## The fixes the player makes (tank/reef_fixes.gd) are built here too, hidden until they're used:
+## the aerator and its battery on the hood with the airline down into the tank (bubbles rise from the airstone only
+## while it runs), the ice bottle floating at the surface, and the sea lettuce that replaces the
+## dying kelp. Food flakes drift down from the feeder, and uneaten food ("mulm") lies on the sand.
 
 const EXTRA := 2.4                      # m the cabin's left end was widened (room_camera.gd's CAM_MIN uses it)
 const WALL_Z := -2.0                    # the back wall's face (Godot z; the room faces +z)
@@ -35,6 +42,9 @@ var _main: Node
 var _fish: Array = []                   # [pivot, tail, centre x, swim half-range, speed, phase, y, z]
 var _bubbles: Array = []                # [MeshInstance3D, x, z, phase]
 var _kelp: Array = []                   # [Node3D, phase]
+var _flakes: Array = []                 # [MeshInstance3D, x, z, phase]
+var bubbles_on := false                 # the airstone's bubbles (reef_fixes.gd: while the aerator runs)
+var flakes_on := true                   # food flakes drifting down from the feeder
 var _needles: Array = []                # [pivot, angle (rad), phase]
 var _mats := {}                         # key -> StandardMaterial3D
 var _meta: Dictionary
@@ -64,7 +74,10 @@ func build_model() -> Node3D:
 	_build_tank(tank)
 	_build_contents(tank)
 	_build_chiller(tank)
+	_build_fixes(tank)
 	_build_gauges(_group(root, "tank_gauges"))
+	_build_feeder(_group(root, "feeder"))
+	_build_airline(_group(root, "airline"))
 	_add_lights(root)
 	_apply_motion(0.0)                  # the pose the editor shows, and the game's first frame
 	return root
@@ -104,7 +117,12 @@ func _apply_motion(t: float) -> void:
 		pivot.position = Vector3(f[2] + f[3] * s, f[6] + 0.015 * sin(t * 0.09 + f[5]), f[7])
 		pivot.rotation.y = 0.0 if v >= 0.0 else PI
 		f[1].rotation.y = 0.5 * sin(t * 0.7 + f[5])
+	for f in _flakes:
+		var k: float = fmod(t * 0.006 + f[3], 1.0)
+		f[0].visible = flakes_on
+		f[0].position = Vector3(f[1] + 0.02 * sin(t * 0.08 + f[3] * 7.0), WATER_TOP - 0.02 - k * (WATER_TOP - BOTTOM - 0.08), f[2])
 	for b in _bubbles:
+		b[0].visible = bubbles_on
 		var k: float = fmod(t * 0.012 + b[3], 1.0)
 		b[0].position = Vector3(b[1] + 0.01 * sin(t * 0.3 + b[3] * 9.0), BOTTOM + 0.05 + k * (WATER_TOP - BOTTOM - 0.06), b[2])
 	for k in _kelp:
@@ -159,7 +177,7 @@ func _build_contents(g: Node3D) -> void:
 	var bone := _mat("coral_bleached", Color(0.97, 0.95, 0.88))
 	var pale := _mat("coral_pale", Color(0.96, 0.86, 0.82))
 	var fading := _mat("coral_fading", Color(0.96, 0.58, 0.46))
-	var kelp := _mat("kelp", Color(0.50, 0.46, 0.20))
+	var kelp := _mat("kelp", Color(0.42, 0.33, 0.15))     # cold-water kelp, dying in the heat
 	_part(g, "sand", "box", Vector3(TANK.x - 0.04, 0.05, TANK.z - 0.04), Vector3(TX, BOTTOM + 0.025, TANK_Z), sand, Vector3.ZERO, false)
 	var floor_y := BOTTOM + 0.05
 	# live rock, some of it furred with algae
@@ -215,15 +233,15 @@ func _build_contents(g: Node3D) -> void:
 		var reach := swim * (0.6 + 0.12 * _fish.size())
 		pivot.set_meta("fish", {"cx": centre, "range": reach, "speed": f[2], "phase": f[3], "y": f[4], "z": f[5]})
 		_fish.append([pivot, tail, centre, reach, f[2], f[3], f[4], f[5]])
-	# bubbles from an airstone in the back left corner
+	# bubbles from an airstone in the front left corner (while the aerator runs)
 	var bubble := _mat("bubble", Color(0.85, 0.97, 1.0), "emit", 1.2)
-	_part(g, "airstone", "box", Vector3(0.05, 0.025, 0.03), Vector3(TX - 0.50, floor_y + 0.012, TANK_Z - 0.12), _mat("airstone", Color(0.70, 0.66, 0.62)), Vector3.ZERO, false)
-	for i in 5:
-		var b := _part(g, "bubble", "box", Vector3(0.016, 0.016, 0.016), Vector3.ZERO, bubble, Vector3.ZERO, false)
+	_part(g, "airstone", "box", Vector3(0.05, 0.025, 0.03), Vector3(TX - 0.52, floor_y + 0.012, TANK_Z + 0.15), _mat("airstone", Color(0.70, 0.66, 0.62)), Vector3.ZERO, false)
+	for i in 9:
+		var b := _part(g, "bubble", "box", Vector3(0.022, 0.022, 0.022), Vector3.ZERO, bubble, Vector3.ZERO, false)
 		b.name = "Bubble%d" % (i + 1)
-		var phase := i / 5.0
-		b.set_meta("bubble", {"x": TX - 0.50, "z": TANK_Z - 0.12, "phase": phase})
-		_bubbles.append([b, TX - 0.50, TANK_Z - 0.12, phase])
+		var phase := i / 9.0
+		b.set_meta("bubble", {"x": TX - 0.52, "z": TANK_Z + 0.15, "phase": phase})
+		_bubbles.append([b, TX - 0.52, TANK_Z + 0.15, phase])
 
 
 ## the dead chiller on the floor beside the stand, its hoses running up into the tank
@@ -237,6 +255,104 @@ func _build_chiller(g: Node3D) -> void:
 	for dx in [-0.06, 0.06]:
 		_part(g, "hose", "cyl", Vector3(0.025, STAND_H + TANK.y - 0.36, 0.025), Vector3(x + dx, 0.38 + (STAND_H + TANK.y - 0.36) / 2.0, z - 0.1), hose, Vector3.ZERO, false)
 		_part(g, "hose", "cyl", Vector3(0.025, 0.24, 0.025), Vector3(x + dx - 0.12, STAND_H + TANK.y + 0.01, z - 0.1), hose, Vector3(0, 0, 90), false)
+
+
+# ---------------------------------------------------------------- the fixes (tank/reef_fixes.gd)
+## hidden until used: the aerator, the ice bottle, the sea lettuce; and the feeder's food in the water
+func _build_fixes(g: Node3D) -> void:
+	var floor_y := BOTTOM + 0.05
+	# the battery aerator sitting on the hood's left end, beside its battery, its airline down through
+	# the hood to the airstone
+	var aer := Node3D.new()
+	aer.name = "AeratorGear"
+	g.add_child(aer)
+	var top := STAND_H + TANK.y + 0.08
+	var pz := TANK_Z + 0.06
+	var bx := TX - 0.10                  # the battery, right of the pump
+	var ax := TX - 0.52                  # the airline's drop: the tank's front-left corner
+	var az := TANK_Z + 0.15
+	_part(aer, "aerator_pump", "box", Vector3(0.17, 0.09, 0.12), Vector3(TX - 0.30, top + 0.045, pz), _mat("aerator_pump", Color(0.62, 0.80, 0.92)))
+	_part(aer, "aerator_pump_top", "box", Vector3(0.12, 0.02, 0.08), Vector3(TX - 0.30, top + 0.10, pz), _mat("aerator_pump_top", Color(0.30, 0.44, 0.62)))
+	_part(aer, "aerator_led", "box", Vector3(0.04, 0.024, 0.008), Vector3(TX - 0.26, top + 0.05, pz + 0.064), _mat("aerator_led", Color(0.30, 1.0, 0.40), "emit", 4.0), Vector3.ZERO, false)
+	_part(aer, "aerator_battery", "box", Vector3(0.13, 0.11, 0.10), Vector3(bx, top + 0.055, pz), _mat("aerator_battery", Color(0.92, 0.88, 0.74)))
+	_part(aer, "aerator_battery_lid", "box", Vector3(0.135, 0.02, 0.105), Vector3(bx, top + 0.12, pz), _mat("aerator_battery_lid", Color(0.16, 0.16, 0.18)), Vector3.ZERO, false)
+	_part(aer, "aerator_battery_label", "box", Vector3(0.10, 0.04, 0.006), Vector3(bx, top + 0.06, pz + 0.052), _mat("aerator_battery_label", Color(0.98, 0.80, 0.36)), Vector3.ZERO, false)
+	var line := _mat("airline", Color(0.65, 0.87, 0.84))
+	_part(aer, "aerator_line", "cyl", Vector3(0.018, TX - 0.385 - ax, 0.018), Vector3((TX - 0.385 + ax) / 2.0, top + 0.03, az), line, Vector3(0, 0, 90), false)
+	_part(aer, "aerator_line", "cyl", Vector3(0.018, absf(az - pz), 0.018), Vector3(TX - 0.39, top + 0.03, (az + pz) / 2.0), line, Vector3(90, 0, 0), false)
+	_part(aer, "aerator_line", "cyl", Vector3(0.018, top + 0.03 - floor_y, 0.018), Vector3(ax, floor_y + (top + 0.03 - floor_y) / 2.0, az), line, Vector3.ZERO, false)
+	aer.visible = false
+	# a frozen bottle floating at the surface, its ice shrinking as it melts
+	var ice := Node3D.new()
+	ice.name = "IceBottle"
+	g.add_child(ice)
+	ice.position = Vector3(TX + 0.08, WATER_TOP - 0.035, TANK_Z + 0.06)
+	_part(ice, "ice_bottle", "cyl", Vector3(0.075, 0.22, 0.075), Vector3.ZERO, _mat("ice_bottle", Color(0.70, 0.86, 0.96)), Vector3(0, 0, 90), false)
+	_part(ice, "ice_bottle_cap", "cyl", Vector3(0.035, 0.03, 0.035), Vector3(0.125, 0, 0), _mat("ice_bottle_cap", Color(0.85, 0.20, 0.15)), Vector3(0, 0, 90), false)
+	var block := _part(ice, "ice_block", "box", Vector3(0.17, 0.05, 0.05), Vector3.ZERO, _mat("ice_block", Color(0.97, 0.99, 1.0), "emit", 0.6), Vector3.ZERO, false)
+	block.name = "IceBlock"
+	ice.visible = false
+	# sea lettuce where the kelp was: broad ruffled sheets on a holdfast, outlined so they stand out
+	# from the rock, lit from within in the palette's pale aqua (it has no true green)
+	var lettuce := Node3D.new()
+	lettuce.name = "SeaLettuce"
+	g.add_child(lettuce)
+	lettuce.position = Vector3(TX - 0.43, floor_y, TANK_Z - 0.10)
+	var leaf := _mat("sea_lettuce", Color(0.65, 0.87, 0.84), "emit", 1.0)
+	_part(lettuce, "sea_lettuce_holdfast", "box", Vector3(0.05, 0.03, 0.04), Vector3(0, 0.015, 0), _mat("lettuce_holdfast", Color(0.36, 0.27, 0.14)), Vector3.ZERO, false)
+	for l in [[-0.06, 0.06, -30.0, 12.0], [0.06, 0.07, 28.0, -14.0], [0.0, 0.12, -6.0, 30.0], [-0.09, 0.15, -42.0, -18.0],
+			[0.09, 0.15, 40.0, 20.0], [-0.03, 0.21, -14.0, -26.0], [0.04, 0.22, 16.0, 24.0], [0.0, 0.27, 4.0, -10.0]]:
+		_part(lettuce, "sea_lettuce", "box", Vector3(0.15, 0.11, 0.008), Vector3(l[0], l[1], 0), leaf, Vector3(l[3], l[3] * 0.6, l[2]))
+	lettuce.visible = false
+	# the feeder's food: flakes drifting down, and what the fish leave rotting on the sand
+	var flake := _mat("food_flake", Color(0.86, 0.52, 0.22))
+	for i in 5:
+		var f := _part(g, "food_flake", "box", Vector3(0.02, 0.01, 0.02), Vector3.ZERO, flake, Vector3(0, i * 30.0, i * 20.0), false)
+		f.name = "Flake%d" % (i + 1)
+		var phase := i / 5.0
+		var fx := TX + 0.30 + 0.05 * float(i % 3)
+		f.set_meta("flake", {"x": fx, "z": TANK_Z + 0.04, "phase": phase})
+		_flakes.append([f, fx, TANK_Z + 0.04, phase])
+	var mulm := Node3D.new()
+	mulm.name = "Mulm"
+	g.add_child(mulm)
+	mulm.position = Vector3(TX, BOTTOM + 0.052, TANK_Z + 0.02)
+	var rot := _mat("mulm", Color(0.30, 0.20, 0.10))
+	for m in [[-0.24, 0.16, 0.14], [0.06, 0.20, 0.12], [0.32, 0.14, 0.12], [-0.46, 0.10, 0.10], [0.46, 0.10, 0.09]]:
+		_part(mulm, "mulm", "box", Vector3(m[1], 0.02, m[2]), Vector3(m[0], 0.005, 0.07), rot, Vector3.ZERO, false)
+
+
+## the auto-feeder sitting on the hood: a hopper with a turning drum, and a little readout
+func _build_feeder(g: Node3D) -> void:
+	var top := STAND_H + TANK.y + 0.08
+	var x := TX + 0.38
+	var z := TANK_Z + TANK.z / 2.0 - 0.02
+	_part(g, "feeder_body", "box", Vector3(0.10, 0.08, 0.09), Vector3(x, top + 0.04, z), _mat("feeder_body", Color(0.88, 0.88, 0.84)))
+	_part(g, "feeder_drum", "cyl", Vector3(0.075, 0.07, 0.075), Vector3(x, top + 0.115, z - 0.005), _mat("feeder_drum", Color(0.80, 0.62, 0.30)), Vector3(0, 0, 90))
+	_part(g, "feeder_chute", "box", Vector3(0.04, 0.03, 0.05), Vector3(x, top + 0.005, z + 0.05), _mat("feeder_chute", Color(0.30, 0.30, 0.32)), Vector3.ZERO, false)
+	_part(g, "feeder_led", "box", Vector3(0.045, 0.02, 0.006), Vector3(x, top + 0.05, z + 0.047), _mat("feeder_led", Color(1.0, 0.45, 0.10), "emit", 3.0), Vector3.ZERO, false)
+
+
+## a coil of airline tube hanging on the stand's left door, upright so it faces the room
+func _build_airline(g: Node3D) -> void:
+	var line := _mat("airline", Color(0.65, 0.87, 0.84))
+	var c := Vector3(TX - 0.36, 0.40, TANK_Z + 0.02 + 0.28 + 0.03)
+	_part(g, "airline_hook", "box", Vector3(0.03, 0.03, 0.03), c + Vector3(0, 0.125, -0.01), _mat("airline_hook", Color(0.30, 0.30, 0.32)), Vector3.ZERO, false)
+	# loops wound tighter and tighter, so the coil is solid enough to click anywhere on it (a
+	# single ring's middle would be the stand showing through)
+	for loop in [[0.12, 0.0, 0.0], [0.095, 0.5, 0.01], [0.07, 1.0, 0.02], [0.045, 1.5, 0.03], [0.022, 2.0, 0.04]]:
+		var n := 12
+		var r: float = loop[0]
+		var turn: float = loop[1]
+		for i in n:
+			var a0: float = TAU * i / n + turn
+			var a1: float = TAU * (i + 1) / n + turn
+			var p0: Vector3 = c + Vector3(cos(a0) * 0.9, sin(a0), 0) * r + Vector3(0, -r + 0.12, loop[2])
+			var p1: Vector3 = c + Vector3(cos(a1) * 0.9, sin(a1), 0) * r + Vector3(0, -r + 0.12, loop[2])
+			var d: Vector3 = p1 - p0
+			_part(g, "airline_coil", "cyl", Vector3(0.036, d.length() + 0.01, 0.036), (p0 + p1) / 2.0, line, Vector3(0, 0, rad_to_deg(atan2(d.y, d.x)) - 90.0))
+	# the loose end hanging down toward the floor
+	_part(g, "airline_coil", "cyl", Vector3(0.036, 0.22, 0.036), c + Vector3(0.10, -0.22, 0.02), line, Vector3(0, 0, 8))
 
 
 # ---------------------------------------------------------------- the gauge board
@@ -282,7 +398,7 @@ func _group(parent: Node3D, name: String) -> Node3D:
 
 ## groups and materials the scene carries, written into meta the way the builders used to
 func _register(root: Node) -> void:
-	for group_name in ["tank", "tank_gauges"]:
+	for group_name in ["tank", "tank_gauges", "feeder", "airline"]:
 		if not group_name in _meta.groups:
 			_meta.groups.append(group_name)
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
@@ -311,6 +427,7 @@ func _bind(root: Node) -> void:
 	_bubbles.clear()
 	_kelp.clear()
 	_needles.clear()
+	_flakes.clear()
 	for n in root.find_children("*", "", true, false):
 		if n.has_meta("fish"):
 			var fish: Dictionary = n.get_meta("fish")
@@ -318,6 +435,9 @@ func _bind(root: Node) -> void:
 		elif n.has_meta("bubble"):
 			var bubble: Dictionary = n.get_meta("bubble")
 			_bubbles.append([n, bubble.x, bubble.z, bubble.phase])
+		elif n.has_meta("flake"):
+			var flake: Dictionary = n.get_meta("flake")
+			_flakes.append([n, flake.x, flake.z, flake.phase])
 		elif n.has_meta("kelp_phase"):
 			_kelp.append([n, float(n.get_meta("kelp_phase"))])
 		elif n.has_meta("needle"):

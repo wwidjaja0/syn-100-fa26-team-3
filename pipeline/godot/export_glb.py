@@ -91,6 +91,8 @@ GROUPS = {
     'flashlight': kids('11_flashlight'),
     # the lead-acid battery lifts out of its dock; the dock and its cord stay
     'battery': [o for o in kids('15_battery_charger') if o.name.startswith('leadacid_')],
+    # the spare battery beside it in the dock (the aerator's, scripts/room/reef_fixes.gd)
+    'battery2': [o for o in kids('15_battery_charger') if o.name.startswith('leadacid2_')],
     # the hanging lamp over the bench and its pull chain: lights out ends the day
     'pendant': named('pendant_'),
     # the open sack of reef salt mix by the supply cabinet (scripts/room/salt_bag.gd)

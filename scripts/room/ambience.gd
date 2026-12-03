@@ -1,8 +1,8 @@
 extends Node
 ## Things in the room that move on their own: the storm outside the window, the PA speaker's
 ## breathing status light, the lantern's slow glow, and two status lights:
-##   the battery dock (by the power station): blinks green while the lead-acid battery charges,
-##     holds green once it is full (flag "battery_charged"), dark once the battery is taken;
+##   the battery dock (by the power station): blinks green while the lead-acid batteries charge,
+##     holds green once they are full (flag "battery_charged"), dark once both are taken;
 ##   the ham radio: dark while it is broken, solid red once it has power, blinking red while a
 ##     call is waiting or someone is talking on it.
 ## Also evens out the lighting between renderers (see setup).
@@ -87,6 +87,12 @@ func update() -> void:
 			_radio_glow.light_energy = lerpf(_radio_glow.light_energy, 0.0, 0.15)
 
 
+## the pressure lantern was put out for good (tank/reef_fixes.gd)
+func lantern_off() -> void:
+	_lantern_energy = 0.0
+	_lantern.light_energy = 0.0
+
+
 ## the battery dock's green light and the radio's red one (see the top of this file)
 func _status_lights(clock: float, radio_lit: bool) -> void:
 	var secs := clock / 24.0
@@ -96,7 +102,10 @@ func _status_lights(clock: float, radio_lit: bool) -> void:
 			GameState.set_flag("battery_charged")
 	_last_clock = clock
 	var charge := 0.0
-	if not GameState.flag("took_battery"):
+	var groups: Dictionary = _main.picker.groups
+	var docked: bool = (groups.get("battery") != null and groups.battery.visible) or \
+			(groups.get("battery2") != null and groups.battery2.visible)
+	if docked:
 		charge = LED_ON if GameState.flag("battery_charged") or _blink(secs, CHARGE_BLINK) else 0.0
 	_materials.set_param(_charge_led, "emission_energy", charge)
 	if _dock_glow:

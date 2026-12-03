@@ -75,15 +75,34 @@ What's in the room so far:
   hotter outside than the tank, so an open window will warm it).
 - **Hanging lamp:** its pull chain is lights out: the room goes dark, the next day's card shows, and the morning
   comes back (`scripts/room/pendant.gd`, `GameState.advance_day()`). What a new day brings is still to come.
-- **Supply cabinet:** opens and closes.- **Dried mushrooms, rolling papers, PA speaker, battery:** click to pick them up into the inventory (the speaker
-  gets a line of thought first, then goes into the inventory once it closes). The battery is a lead-acid
-  battery standing in a charging dock on a crate, left of the power station: the dock's light blinks green while
-  it charges and stays green once it's full. The ham radio has a red light: dark while it's broken, red once it
+- **Supply cabinet:** click it for a close-up of its shelves, doors open (`scripts/views/cabinet_view.gd`,
+  `scripts/room/supplies.gd`): an AIR PUMP, SEA LETTUCE, two ICE PACKS and two PLASTIC BOTTLES, with how many are left.
+  Click one to take it; click its shelf holding it (or use it on the cabinet) to put it back.
+- **The reef's heat and oxygen** (`scripts/tank/reef_fixes.gd`): each has a quick fix that works in this tank only
+  and fails, and a fix at the source that lasts and carries over to the ocean.
+  - Heat: the PRESSURE LANTERN on the crates by the tank burns hot and bright all day (about 700 W in a sealed
+    cabin). Look at it, then click again to put it out for good: the cabin settles 3 C cooler and the tank follows
+    (the source fix: stop burning fuel). Quick fix: ICE PACK + PLASTIC BOTTLE = ICE BOTTLE in a tank slot cools the
+    water 1.5 C as it melts, over a third of a day.
+  - Oxygen: the AUTO-FEEDER on the tank's hood feeds four times a day; the leftovers rot on the sand and use up
+    the oxygen. Look at it, then click again to turn it down to once a day: the rot clears over a day or two and
+    the oxygen climbs back (the source fix, like cutting fertilizer runoff). Quick fix: AIR PUMP + AIRLINE TUBE
+    (coiled on the tank stand's door) = AERATOR, + the SPARE BATTERY from the charging dock = BATTERY
+    AERATOR in a tank slot: bubbles, and oxygen, until the battery runs flat after about a day.
+  - The kelp is a cold-water seaweed dying in the heat and rotting. SEA LETTUCE in a tank slot replaces it: it
+    lifts the pH and takes up some of the rot while it grows, then falls apart two days later (a local fix).
+- **Reporting fixes** (`scripts/radio/fix_reports.gd`): once the radio works, a red ! marks it after each fix;
+  click it to tell the other cabins. Quick fixes get a reply the next morning saying why they won't scale; source
+  fixes get silence the next day and good news the day after.- **Dried mushrooms, rolling papers, PA speaker, battery:** click to pick them up into the inventory (the speaker
+  gets a line of thought first, then goes into the inventory once it closes). The battery is one of two lead-acid
+  batteries standing in a charging dock on a crate, left of the power station (the other is the spare, for the
+  aerator): the dock's light blinks green while they charge and stays green once they're full. The ham radio has a red light: dark while it's broken, red once it
   has power, blinking while a call waits.
 - **Workbench:** the crafting view, looking straight down on the cutting mat. Crafting is one plus one: put two
   things in the two slots (hold one and click a slot, or drag it); click a slot again to take it back. When the two
   make something, it appears in the big slot right of the mat; click it to make it. PURE WATER + REEF SALT make
-  SALTWATER. Made with caked salt, the saltwater sits in the inventory with a progress bar until it has dissolved
+  SALTWATER; AIR PUMP + AIRLINE TUBE make an AERATOR, and that + a BATTERY a BATTERY AERATOR; ICE PACK + PLASTIC
+  BOTTLE make an ICE BOTTLE. Made with caked salt, the saltwater sits in the inventory with a progress bar until it has dissolved
   (`RECIPES` in `scripts/crafting/crafting.gd`).
 - **Ham radio:** while it's broken, clicking it opens a close-up of the rig. The player's thoughts on it play and the
   close-up shows two square slots, SPEAKER (over the empty speaker hole) and BATTERY (over the power supply). Drag

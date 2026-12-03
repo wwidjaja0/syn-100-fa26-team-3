@@ -26,6 +26,10 @@ signal crafted(result: ItemData)
 ## result item id -> its two ingredients' item ids (either order)
 const RECIPES := {
 	"saltwater": ["pure_water", "salt"],    # reef salt mix dissolved in purified water: new seawater
+	# the reef's quick fixes (tank/reef_fixes.gd), from the supply cabinet (room/supplies.gd)
+	"aerator": ["air_pump", "airline"],     # the pump and the tube from the floor by the tank...
+	"battery_aerator": ["aerator", "battery"],   # ...and the spare battery from the dock to run it
+	"ice_bottle": ["ice_pack", "bottle"],   # ice sealed in a bottle: it cools without watering the salt down
 }
 const SLOTS := [Rect2(146, 112, 46, 46), Rect2(232, 112, 46, 46)]   # the two ingredient slots, on the mat
 const DISSOLVE_SECONDS := 90.0          # fully caked salt takes this long to dissolve into saltwater
