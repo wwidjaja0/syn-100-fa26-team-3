@@ -145,7 +145,12 @@ func _exit_tree() -> void:
 ## sits under that scrim and must not open on top of it.
 func _blocked_by_modal() -> bool:
 	var ui = game_ui
-	return ui.top_modal() != ""
+	return ui.top_modal() != "" or _in_intro()
+
+
+## the opening is playing (intro/intro.gd): no pause button over it, Esc skips it instead
+func _in_intro() -> bool:
+	return game_ui != null and game_ui.main.intro != null and game_ui.main.intro.playing
 
 
 func _has_quit() -> bool:
@@ -370,7 +375,7 @@ func _draw() -> void:
 	var cur := get_local_mouse_position().floor()
 	var hot := _hot_at(cur)
 	if not is_paused:
-		if pause_button_enabled:
+		if pause_button_enabled and not _in_intro():
 			Menu.button(self, PAUSE_BUTTON, "PAUSE", hot == "pause")
 		return
 

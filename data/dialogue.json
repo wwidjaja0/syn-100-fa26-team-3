@@ -1,5 +1,5 @@
 {
-  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); story_cues holds the objective texts for the cues to come.",
+  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); a monologue's optional 'look' names the room object each line is about, and the camera pans to it (room_camera.gd); intro_story plays over the intro's scenes (scripts/intro/intro.gd: a line per beat, some beats silent), intro_wake once the player is in the cabin; story_cues holds the objective texts for the cues to come. A radio entry's 'station' (an id in data/stations.json) marks that station on the microfiche when the call plays.",
   "_characters_note": "Who can speak. 'character' on an entry says who speaks its lines (default: you); a line can also be {\"who\": id, \"text\": ...}. 'voice' is the Undertale-style blip standing in for voice acting (see UiSounds.add_voice); 'every' is letters per blip. 'portrait' (optional) is a PNG strip of idle | talking | blinking frames; without one, scripts/ui/portraits.gd draws a placeholder.",
   "characters": {
     "you": {
@@ -16,11 +16,11 @@
     }
   },
   "dialogues": {
-    "intro_wake": {
+    "intro_story": {
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
       "title": "PROJECT REBIRTH",
-      "once_flag": "dlg_intro_seen",
+      "once_flag": "dlg_intro_story_seen",
       "lines": [
         "I REMEMBER WHEN THE OCEANS WERE FULL OF LIFE.",
         "THE WATERS WERE CRYSTAL CLEAR, CORAL REEFS FLOURISHED, AND MARINE LIFE THRIVED BENEATH THE WAVES.",
@@ -31,12 +31,22 @@
         "STUDY THE ENVIRONMENTAL DISASTERS THREATENING OUR WORLD, DEVELOP SOLUTIONS, AND SHARE OUR DISCOVERIES WITH THE REMAINING SURVIVORS.",
         "I DON'T KNOW HOW MANY OF US ARE LEFT.",
         "BUT ONE THING IS CERTAIN.",
-        "THE FUTURE OF OUR OCEANS IS IN OUR HANDS.",
+        "THE FUTURE OF OUR OCEANS IS IN OUR HANDS."
+      ]
+    },
+    "intro_wake": {
+      "look": ["", "cabinet"],
+      "style": "monologue",
+      "speaker": "INTERNAL MONOLOGUE",
+      "title": "MY STATION",
+      "once_flag": "dlg_intro_seen",
+      "lines": [
         "ALRIGHT... THIS IS IT. MY RESEARCH STATION. GUESS I SHOULD LOOK AROUND AND FIGURE OUT WHAT I'M WORKING WITH.",
         "THOSE STORAGE CABINETS SHOULD HAVE SOME USEFUL SUPPLIES. I SHOULD OPEN THEM AND SEE WHAT'S INSIDE."
       ]
     },
     "hint_use_radio": {
+      "look": ["radio"],
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
       "title": "A RADIO",
@@ -141,6 +151,7 @@
       ]
     },
     "leak_noticed": {
+      "look": ["sandbags", "sandbags", "sandbags"],
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
       "title": "THE LEAK",
@@ -267,6 +278,7 @@
       ]
     },
     "bed_leaking": {
+      "look": ["sandbags"],
       "style": "monologue",
       "speaker": "INTERNAL MONOLOGUE",
       "title": "NOT YET",
@@ -502,7 +514,7 @@
       ]
     },
     "reply_ice": {
-      "style": "radio",
+      "style": "radio", "station": "w6_san_diego",
       "speaker": "RADIO // SAN DIEGO",
       "title": "SAN DIEGO: ICE",
       "character": "surfer",
@@ -514,7 +526,7 @@
       ]
     },
     "reply_aerator": {
-      "style": "radio",
+      "style": "radio", "station": "g_london",
       "speaker": "RADIO // LONDON STATION 007",
       "title": "LONDON: BUBBLERS",
       "character": "london",
@@ -526,7 +538,7 @@
       ]
     },
     "reply_lettuce": {
-      "style": "radio",
+      "style": "radio", "station": "w6_san_diego",
       "speaker": "RADIO // SAN DIEGO",
       "title": "SAN DIEGO: SEAWEED",
       "character": "surfer",
@@ -537,7 +549,7 @@
       ]
     },
     "reply_lantern": {
-      "style": "radio",
+      "style": "radio", "station": "w6_san_diego",
       "speaker": "RADIO // SAN DIEGO",
       "title": "SAN DIEGO: THE FUEL",
       "character": "surfer",
@@ -548,7 +560,7 @@
       ]
     },
     "reply_feeder": {
-      "style": "radio",
+      "style": "radio", "station": "g_london",
       "speaker": "RADIO // LONDON STATION 007",
       "title": "LONDON: THE RIVER",
       "character": "london",
@@ -556,6 +568,47 @@
         "LONDON HERE! WE PASSED ON WHAT YOU SAID, AND THE FARMS UPRIVER CUT BACK THEIR FERTILIZER.",
         "THE WATER'S CLEARING, AND THE FISH HAVE STOPPED GASPING. THERE'S OXYGEN IN THE THAMES AGAIN!",
         "TURNS OUT THE BEST BUBBLER IS JUST NOT POURING MUCK IN. WHO KNEW? CHEERS, MATE. YOU'RE A LEGEND!"
+      ]
+    },
+    "fish_stressed": {
+      "look": ["tank", "tank"],
+      "style": "monologue", "speaker": "INTERNAL MONOLOGUE", "title": "THE FISH",
+      "lines": [
+        "THE FISH ARE HANGING AT THE TOP OF THE TANK, GULPING AT THE SURFACE.",
+        "THE WATER'S TOO WARM, AND THERE ISN'T ENOUGH OXYGEN IN IT. THEY CAN'T TAKE THIS FOR LONG."
+      ]
+    },
+    "fish_sick": {
+      "look": ["tank", "tank"],
+      "style": "monologue", "speaker": "INTERNAL MONOLOGUE", "title": "THE FISH ARE SICK",
+      "lines": [
+        "THEY'VE GONE PALE, AND THEY'RE BARELY MOVING.",
+        "IF I DON'T FIX THE HEAT AND THE OXYGEN SOON, I'M GOING TO LOSE THEM."
+      ]
+    },
+    "fish_died": {
+      "look": ["tank", "tank"],
+      "style": "monologue", "speaker": "INTERNAL MONOLOGUE", "title": "A FISH DIED", "repeatable": true,
+      "lines": [
+        "ONE OF THE FISH IS FLOATING AT THE TOP. IT DIDN'T MAKE IT.",
+        "THE OTHERS WON'T LAST EITHER, UNLESS THE WATER GETS COOLER AND THERE'S MORE AIR IN IT."
+      ]
+    },
+    "fish_all_dead": {
+      "look": ["tank", "tank", "tank"],
+      "style": "monologue", "speaker": "INTERNAL MONOLOGUE", "title": "THE TANK IS EMPTY",
+      "lines": [
+        "THEY'RE ALL GONE.",
+        "THREE DAYS. THAT'S ALL IT TOOK. AND THE OCEAN DOESN'T GET A FRESH TANK.",
+        "I CAN STILL FIX THE WATER, AND TELL THE OTHERS WHAT I LEARNED. THAT MUCH I OWE THEM."
+      ]
+    },
+    "fish_better": {
+      "look": ["tank", "tank"],
+      "style": "monologue", "speaker": "INTERNAL MONOLOGUE", "title": "THE FISH PULLED THROUGH", "repeatable": true,
+      "lines": [
+        "THE FISH ARE SWIMMING AROUND AGAIN, AND THEIR COLOUR'S COMING BACK.",
+        "THE WATER'S COOLER AND THERE'S AIR IN IT. THAT WAS CLOSE."
       ]
     },
     "tutorial_cabinet_opened": {
@@ -599,7 +652,7 @@
   },
   "radio_chatter": [
     {
-      "id": "mission1_call",
+      "id": "mission1_call", "station": "w6_san_diego",
       "style": "radio",
       "speaker": "RADIO // SAN DIEGO",
       "title": "SAN DIEGO: HOT WATER",
@@ -618,7 +671,7 @@
       ]
     },
     {
-      "id": "mission2_call",
+      "id": "mission2_call", "station": "g_london",
       "style": "radio",
       "speaker": "RADIO // LONDON STATION 007",
       "title": "LONDON: THE THAMES",

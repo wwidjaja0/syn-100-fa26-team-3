@@ -1,5 +1,5 @@
 {
- "_note": "Radio stations the player can reach. PLACEHOLDERS until the radio story is written: replace freely. A station is marked on the microfiche once GameState.contact_station(id) is called, and the map is printed in a circle of reveal_deg degrees around it. 'revealed' lists the areas printed from the start. Every id gets a zoomed detail map from pipeline/scene/make_fiche.py, so re-run it (and make_ui_assets.py) after changing this file. lat/lon in degrees, north and east positive. Text must use the pixel font: A-Z 0-9 . , ' - : ? ! ( ) / + = %",
+ "_note": "Radio stations the player can reach. 'story': true marks a station that is part of the radio story: it is marked on the microfiche (a bold red blip) once its call comes in, from data/dialogue.json's 'station' on a radio entry (GameState.contact_station(id)). The others are cabins on the network that haven't been heard from yet: drawn plain grey from the start, so the story's stations stand out. A station's area is printed in a circle of reveal_deg degrees around it once it's reached. 'revealed' lists the areas printed from the start. Every id gets a zoomed detail map from pipeline/scene/make_fiche.py, so re-run it (and make_ui_assets.py) after changing this file. lat/lon in degrees, north and east positive. Text must use the pixel font: A-Z 0-9 . , ' - : ? ! ( ) / + = %",
  "revealed": [
   {
    "id": "pnw",
@@ -10,6 +10,32 @@
   }
  ],
  "stations": [
+  {
+   "id": "w6_san_diego",
+   "callsign": "W6SD",
+   "name": "SAN DIEGO SURF STATION",
+   "lat": 32.7,
+   "lon": -117.2,
+   "story": true,
+   "problems": [
+    "WATER HOT-TUB WARM AT DAWN",
+    "KELP FOREST BROWN AND MUSHY",
+    "CORAL GONE WHITE"
+   ]
+  },
+  {
+   "id": "g_london",
+   "callsign": "STN 007",
+   "name": "LONDON RESEARCH STATION 007",
+   "lat": 51.5,
+   "lon": -0.1,
+   "story": true,
+   "problems": [
+    "FISH BELLY UP IN THE THAMES",
+    "WATER MURKY GREEN, SMELLS",
+    "NO OXYGEN LEFT IN THE RIVER"
+   ]
+  },
   {
    "id": "kl7_anchorage",
    "callsign": "KL7RF",

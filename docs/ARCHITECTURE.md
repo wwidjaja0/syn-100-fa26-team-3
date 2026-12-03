@@ -63,7 +63,7 @@ order every frame, and routes input. Each part is one file with one job.
 | `room/salt_bag.gd` | The open sack of reef salt mix: caking with humidity and warmth, a scoop of REEF SALT per click (carrying its `cake`), one scoop out at a time, put back by using it on the sack | `cake`, `rate()`, `label()`, `scooped()`, `click()`, `put_back()` |
 | `room/pendant.gd` | The hanging lamp's pull chain: lights out, a fade, `GameState.advance_day()`, the morning; not while the hole leaks | `pull()`, `busy()`, `blackout()`, `card()` |
 | `room/ambience.gd` | Things that move on their own: storm sky, PA status light, lantern, the battery dock's green light (blinks while charging, solid when full, flag `battery_charged`) and the radio's red one | |
-| `room/room_camera.gd` | Edge panning, pixel snapping, blending into close-up views | `x`, `push`, `cam_px` |
+| `room/room_camera.gd` | Edge panning, pixel snapping, blending into close-up views; pans to the object a monologue line is about (`"look"` in `data/dialogue.json`) | `x`, `push`, `cam_px` |
 | `room/post_process.gd` | Hooks the renders and palette into `post.gdshader`; updates its uniforms | |
 | `room/ease.gd` | Easing curves (`smooth`, `out_back`) | static functions |
 | `views/close_view.gd` | Base class for close-ups: camera eases from the room to a fixed pose and back | `enter(now)`, `exit(now)`, `settled()`, `active()`, signals `entered`, `exited` |
@@ -74,15 +74,18 @@ order every frame, and routes input. Each part is one file with one job.
 | `views/tank_view.gd` | Close-up of the reef tank, framed left of centre to leave room for its panel; first visit plays `interactions.inspect_tank()` | signal `clicked` |
 | `tank/tank_panel.gd` | The tank close-up's panel (`main.tank_panel`): live readings with safe bands, and item slots that take anything | `readings`, `live_value(i)`, `contents`, `click(p, held)`, `slot_rect(i)`, signal `changed` |
 | `tank/tank_water.gd` | The saltwater reef's water: it settles toward the cabin's temperature (plus its lamp), and toward `reef_fixes.oxygen_goal()` for oxygen; evaporation drops the level, raises the salinity and lets pH and oxygen drift back; PURE WATER in a slot tops it off, SALTWATER does a water change; either sends the jerrycan back (with what didn't fit); a full tank hands the pure water back | `litres()`, `top_off()`, `water_change()`, `update(delta)` |
+| `tank/fish_health.gd` | The tank's fish (`main.fish_health`): hot or oxygen-poor water wears them down over `DAYS` (3) game days until they die one by one; fixing both brings them back. Drives `fish_tank.fish_state` and the tank panel's FISH line | `health`, `dead`, `state()`, `label()`, `severity()`, `update(delta)` |
 | `tank/reef_fixes.gd` | The reef's heat and oxygen: the lantern's heat, the feeder's rotting load (`nutrients`), and the fixes (lantern out, feeder down, battery aerator, ice bottle, sea lettuce for the dying kelp); where the water's oxygen and pH are heading | `oxygen_goal(t)`, `exchange()`, `ph_shift()`, `lantern_heat()`, `take_ice_cooling()`, `install(id)`, `click_lantern()`, `click_feeder()` |
 | `radio/fix_reports.gd` | Each fix made, reported over the radio, and the other cabins' answers on later mornings (quick fixes: told off the next day; source fixes: good news the day after next); a quick fix's failure monologue | `record(fix)`, `failed(fix)`, `unreported()`, `report()` |
 | `radio/radio_repair.gd` | The radio close-up's slots for its missing parts (`main.radio_repair`); filling them all sets `radio_fixed` | `SLOTS`, `filled`, `showing()`, `slot_rect(id)`, `click(p, held)`, signal `changed` |
+| `intro/intro.gd` | The opening (`main.intro`): a timeline of 3D shots of the world outside while "intro_story" plays a line per beat (some beats silent); takes over both cameras, the light and the sound, then hands over to the cabin | `start()`, `skip()`, `playing`, `fade`, `BEATS`, `update(delta)` |
+| `intro/intro_world.gd` | The opening's 3D scenes, built from primitives under the room so they get the toon look: ocean, reef (bleaches), harbour city (drowns), the Project Rebirth ouroboros, cabins on the peaks, the globe with its radio links, this cabin's summit (dawns) | `scenes`, `at(scene, local)`, `bleach(k)`, `drown(k)`, `dawn(k)`, `strike()` |
 | `audio/soundscape.gd` | The room's sounds (`main.sounds`): loops that follow the game (rain and wind at the window, muffled with the shutters shut; the leak; the purifier; the tank's pump and the aerator's bubbles; the lantern's hiss; the radio's hiss under a transmission), panned and levelled by where their object is on screen; one-shots for what the player does; thunder after lightning | `play(name, at_group, pitch, gain)`, `levels`, `update(delta)` |
 | `audio/music.gd` | The music (`main.music`): the title theme, then the cabin's two pieces with quiet gaps between, a night figure at lights out and a morning one; dips under dialogue | `title()`, `start_game()`, `night()`, `morning()`, `playing` |
 | `ui/ui_sounds.gd` | **Autoload `UiSounds`.** Menu and inventory blips, synthesized at start-up; the radio's squelch | `play(name)` |
 | `ui/overlay.gd` | Draws all UI; gets every click first; owns the open panel | `panel`, `open_panel`, `close_panel`, `handle_click`, `over_ui` |
 | `ui/inventory_bar.gd` | The slots along the bottom, the held item, items flying in, dragging | `held`, `fly`, `has_room`, `click`, `drag_released(p)` |
-| `ui/dialogue_box.gd` | The bottom dialogue box: speaker portraits (you left, the other speaker right), typewriter text, voice blips, random radio chatter. Text, characters and voices are in `data/dialogue.json` | `start(id)`, `speaking()`, `skip_or_advance`, `close`, `is_active` |
+| `ui/dialogue_box.gd` | The bottom dialogue box: speaker portraits (you left, the other speaker right), typewriter text, voice blips, random radio chatter. Text, characters and voices are in `data/dialogue.json`. A radio entry's `station` marks it on the map | `start(id)`, `start_entry(entry)`, `entry(id)`, `speaking()`, `skip_or_advance`, `close`, `is_active`, `line_typed()`, `look_target()` |
 | `ui/portraits.gd` | Placeholder pixel-map portraits (idle / talking / blinking / dimmed), or a character's PNG strip | `build(id, image_path, palette)` |
 | `ui/pixel_draw.gd` | Drawing helpers: pixel text, frames, rings, palette colours | static functions, `W`, `H`, `INK`, `WHITE` |
 | `ui/microfiche/microfiche_panel.gd` | The map panel: layout, mouse, marks, station cards | `update`, `press`, `release`, `wheel`, `draw` |
@@ -100,19 +103,22 @@ Parts reach each other through `main`: each one gets `main` in its `setup()` and
 1. **Clock.** `clock += delta * 24`. Time is counted in frames of a 24 fps clock (the frame rate of the
    story video the game came from), so durations like `SWING_FRAMES := 48` mean "2 seconds".
 2. **Cursor.** Read the mouse in 480x270 canvas pixels (`cursor`) and note if it has gone past an edge (`beyond`).
-3. **Camera** (`room_camera.update`). Pan from the cursor or keys, update each close-up view's ease, then
-   place Camera and MaskCam: the room pose, a close-up pose, or a blend between them.
+3. **Camera** (`room_camera.update`). Pan from the cursor or keys (or toward the object the monologue's line is
+   about), update each close-up view's ease, then place Camera and MaskCam: the room pose, a close-up pose, or a
+   blend between them. While the opening plays, `intro.update` then moves both cameras out to its scenes.
 4. **Microfiche** (`ui.microfiche.update`), only while the map is open: drag and key panning.
 5. **Shutters, cabinet.** Advance the door swings and the heat.
 6. **Picker** (`picker.update`). Read the mask pixel under the cursor, unless a panel, a close-up or the UI has
    the cursor. The result is `picker.hover`, a group name or `""`.
-7. **Ambience.** Storm sky, lights breathing.
+7. **Ambience.** Storm sky, lights breathing. Then the simulations (leak, purifier, reef, climate, salt, tank
+   water, fish, radio reports), which wait while the opening plays.
 8. **Post** (`post.update`). Push the clock, pan, hover id, heat and fades into the post shader.
 9. **UI.** `ui.queue_redraw()`, so `overlay.gd` redraws everything on top.
 
 ## Input
 
-All input lands in `main.gd`'s `_unhandled_input`:
+All input lands in `main.gd`'s `_unhandled_input`. While the opening plays it only takes a click, Space or Enter
+(the next line) and Esc (skip to the cabin). Otherwise:
 
 - **Left click** → `main.click()`, which offers it to each layer in turn and stops at the first that takes it:
   1. `ui.handle_click(cursor)`: the F9 menu, the microfiche panel, the BACK button, the inventory slots;
@@ -314,6 +320,44 @@ from the dock (`battery2` group, `leadacid2_*` parts).
 plays `report_<fix>`. The answer `reply_<fix>` is queued (`dialogue_box.queue_radio()`, ahead of chatter) the
 next morning for a quick fix (`LOCAL`) and two mornings on for a source fix (`SOURCE`).
 
+## The opening
+
+Start Game (`main.start_game()`) plays `intro/intro.gd` first, once a game (flag `dlg_intro_story_seen`; New Game
+resets it); the demo skips it. Its scenes are real 3D, built by `intro/intro_world.gd` from primitives under the
+room at x = 600 m and beyond (out of the room camera's sight, hidden otherwise), with materials named
+`intro_<key>` registered in `meta.materials` before `room_materials.gd` runs, so they get the same toon shading,
+outline shells and palette as the cabin. The reef's corals, the city's sky and the summit's sky change colour
+through `materials.set_param`.
+
+`BEATS` is the timeline: per beat, the scene, the camera's move (from/to, look/look_to, fov), the light's
+direction, colour and energy, the ambient and background colours, rain and lightning, the soundscape's levels, and
+the story's changes (bleach, drown, dawn, the ouroboros appearing). A beat with a `line` shows that line of
+"intro_story" in the dialogue box (as its own unlogged entry; the whole monologue goes in the cabin log at the
+start) and lasts until it has been read; a beat without one is a silent shot of `hold` seconds. Lines move on
+by themselves after `READ_HOLD` plus a little per character. A change of scene dips to black (the post shader's
+`fade`); a beat in the same scene glides the camera on.
+
+While it plays: both cameras are perspective with a long far plane, the room's directional light is off and the
+intro's own `DirectionalLight3D` is on, the world environment's ambient and background are the beat's,
+`overlay.gd` draws only black bars, ESC SKIP and the dialogue, the soundscape plays `intro.sound_levels()`
+instead of the room, the title music keeps playing, and the cabin's simulations and auto-monologues wait. At the
+end `main.intro_done()` restores the cabin, starts the clock for "intro_wake" (which pans the camera to the
+cabinets on its second line) and opens the how-to card.
+
+`godot --path . -- --demo <dir> --intro` plays it and saves two shots per beat.
+
+## The fish
+
+`tank/fish_health.gd` keeps the tank's four fish going or not. Each frame `severity()` reads the tank panel: water
+above `HEAT_SAFE` (29 C, worst at 30.5) and oxygen below `OXYGEN_SAFE` (5 mg/L, worst at 4) are half each.
+`health` falls by `DROP` (a third) per game day at the worst, so untouched water kills them in 3 days; one problem
+fixed halves the rate; both fixed, they recover. A day counts at most `DAY_SECONDS` of play, and whatever is left
+of it is spent overnight, so a hurried day costs as much as a slow one. Below `STRESSED_AT` they slow, pale and
+hang at the surface; below `SICK_AT` they barely move and sink; each dies (belly up at the surface) as health
+passes its `DIES_AT`. The player remarks on each step ("fish_stressed", "fish_sick", "fish_died",
+"fish_all_dead", "fish_better", queued by `fix_reports.notice()`, each panning the camera to the tank), and the
+tank panel's title row shows FISH OK / STRESSED / SICK or how many have died.
+
 ## Sound and music
 
 Every sound and music file is `audio/*.ogg`, synthesized from scratch by `pipeline/audio/make_audio.py` (numpy;
@@ -350,6 +394,12 @@ The map is split in two:
   The sheets are images made by `pipeline/scene/make_fiche.py`. `ui/fiche_meta.json` gives each one's projection
   (equirectangular, so x is longitude and y is latitude).
 - `microfiche_panel.gd` is the panel on screen: layout, mouse and keys, and drawing.
+
+Stations come in two kinds (`data/stations.json`). The story's stations (`"story": true`: San Diego and London,
+the radio calls' senders) are hidden until their call plays (`dialogue_box` calls `GameState.contact_station()` for
+an entry's `station`); then a red radar blip pulses out from them, their name is drawn bold in red, the map centres
+on them the next time it opens, and their reply's wait in `fix_reports.gd` counts from that call. Every other
+station is background: always shown, in plain grey, so the story's ones stand out.
 
 The panel draws the **blank** sheet, then the **printed** sheet clipped to every circle in `GameState.revealed`. That
 list starts with `data/stations.json`'s `revealed` (the Pacific Northwest); `GameState.contact_station(id)` adds the

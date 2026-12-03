@@ -37,6 +37,11 @@ const BOTTOM := STAND_H + 0.02          # the tank's glass floor
 const WATER_TOP := STAND_H + 0.53
 const BOARD_Y := 2.02                   # gauge board centre height
 const MODEL := "res://scenes/fish_tank.tscn"
+## the fish's colours, in build order: a clownfish, a yellow tang, two blue chromis (tank/fish_health.gd
+## pales them as they sicken)
+const FISH_COLORS := [Color(1.0, 0.48, 0.10), Color(1.0, 0.86, 0.22), Color(0.26, 0.56, 0.98), Color(0.26, 0.56, 0.98)]
+const PALE := Color(0.86, 0.86, 0.82)
+const DIE_FRAMES := 72.0                 # a dead fish floats up and rolls over
 
 var _main: Node
 var _fish: Array = []                   # [pivot, tail, centre x, swim half-range, speed, phase, y, z]
@@ -45,6 +50,13 @@ var _kelp: Array = []                   # [Node3D, phase]
 var _flakes: Array = []                 # [MeshInstance3D, x, z, phase]
 var bubbles_on := false                 # the airstone's bubbles (reef_fixes.gd: while the aerator runs)
 var flakes_on := true                   # food flakes drifting down from the feeder
+## per fish, from tank/fish_health.gd: {dead, speed (1 normal), lift (0..1 toward the surface),
+## sink (0..1 toward the sand), pale (0..1)}
+var fish_state: Array = []
+var _swim: Array[float] = []            # each fish's swim clock (speed changes don't make it jump)
+var _died: Array = []                   # per fish: [clock it died, where, facing], or null
+var _pale_seen: Array[float] = []
+var _last_t := 0.0
 var _needles: Array = []                # [pivot, angle (rad), phase]
 var _mats := {}                         # key -> StandardMaterial3D
 var _meta: Dictionary
@@ -110,13 +122,32 @@ func update() -> void:
 
 
 func _apply_motion(t: float) -> void:
-	for f in _fish:
+	var dt := clampf(t - _last_t, 0.0, 10.0)
+	_last_t = t
+	while _swim.size() < _fish.size():
+		_swim.append(t)
+		_died.append(null)
+		_pale_seen.append(-1.0)
+	for i in _fish.size():
+		var f: Array = _fish[i]
 		var pivot: Node3D = f[0]
-		var s: float = sin(t * f[4] + f[5])
-		var v: float = cos(t * f[4] + f[5])
-		pivot.position = Vector3(f[2] + f[3] * s, f[6] + 0.015 * sin(t * 0.09 + f[5]), f[7])
-		pivot.rotation.y = 0.0 if v >= 0.0 else PI
-		f[1].rotation.y = 0.5 * sin(t * 0.7 + f[5])
+		var st: Dictionary = fish_state[i] if i < fish_state.size() else {}
+		if st.get("dead", false):
+			_float_dead(i, f, t)
+			continue
+		var speed: float = st.get("speed", 1.0)
+		var sink: float = st.get("sink", 0.0)
+		_swim[i] += dt * speed
+		var w: float = _swim[i]
+		var s: float = sin(w * f[4] + f[5])
+		var v: float = cos(w * f[4] + f[5])
+		# gasping fish hang near the surface; sick ones sink toward the sand
+		var y: float = lerpf(f[6], WATER_TOP - 0.06, st.get("lift", 0.0))
+		y = lerpf(y, BOTTOM + 0.07, sink)
+		pivot.position = Vector3(f[2] + f[3] * s * lerpf(1.0, 0.4, sink), y + 0.015 * sin(t * 0.09 + f[5]), f[7])
+		pivot.rotation = Vector3(0.0, 0.0 if v >= 0.0 else PI, -0.45 * sink)
+		f[1].rotation.y = 0.5 * sin(w * 0.7 + f[5]) * lerpf(1.0, 0.4, sink)
+		_set_pale(i, st.get("pale", 0.0))
 	for f in _flakes:
 		var k: float = fmod(t * 0.006 + f[3], 1.0)
 		f[0].visible = flakes_on
@@ -129,6 +160,28 @@ func _apply_motion(t: float) -> void:
 		k[0].rotation.z = 0.12 * sin(t * 0.05 + k[1])
 	for n in _needles:
 		n[0].rotation.z = n[1] + 0.03 * sin(t * 0.37 + n[2]) + 0.015 * sin(t * 1.3 + n[2] * 3.0)
+
+
+## a dead fish: it floats up to the surface and rolls belly up, then drifts there
+func _float_dead(i: int, f: Array, t: float) -> void:
+	var pivot: Node3D = f[0]
+	if _died[i] == null:
+		_died[i] = [t, pivot.position, pivot.rotation.y]
+	var k := clampf((t - _died[i][0]) / DIE_FRAMES, 0.0, 1.0)
+	var e := k * k * (3.0 - 2.0 * k)
+	var from: Vector3 = _died[i][1]
+	pivot.position = Vector3(from.x + 0.01 * sin(t * 0.02 + f[5]), lerpf(from.y, WATER_TOP - 0.035, e), from.z)
+	pivot.rotation = Vector3(PI * e, _died[i][2], 0.2 * e)
+	f[1].rotation.y = 0.0
+	_set_pale(i, 0.85)
+
+
+func _set_pale(i: int, pale: float) -> void:
+	if _main == null or i >= FISH_COLORS.size() or absf(pale - _pale_seen[i]) < 0.01:
+		return
+	_pale_seen[i] = pale
+	var c: Color = (FISH_COLORS[i] as Color).lerp(PALE, pale).srgb_to_linear()
+	_main.materials.set_param("fishtank_fish_%d" % i, "albedo", Vector3(c.r, c.g, c.b))
 
 
 # ---------------------------------------------------------------- the tank
@@ -212,10 +265,10 @@ func _build_contents(g: Node3D) -> void:
 		_kelp.append([strand, k[1]])
 	# fish: a clownfish, a yellow tang, two blue chromis
 	var white := _mat("fish_white", Color(0.97, 0.97, 0.95))
-	for f in [[Color(1.0, 0.48, 0.10), true, 0.022, 0.0, BOTTOM + 0.30, TANK_Z + 0.05, 0.30],
-			[Color(1.0, 0.86, 0.22), false, 0.016, 2.1, BOTTOM + 0.38, TANK_Z - 0.05, 0.36],
-			[Color(0.26, 0.56, 0.98), false, 0.028, 4.0, BOTTOM + 0.22, TANK_Z + 0.12, 0.22],
-			[Color(0.26, 0.56, 0.98), false, 0.025, 5.2, BOTTOM + 0.26, TANK_Z + 0.14, 0.24]]:
+	for f in [[FISH_COLORS[0], true, 0.022, 0.0, BOTTOM + 0.30, TANK_Z + 0.05, 0.30],
+			[FISH_COLORS[1], false, 0.016, 2.1, BOTTOM + 0.38, TANK_Z - 0.05, 0.36],
+			[FISH_COLORS[2], false, 0.028, 4.0, BOTTOM + 0.22, TANK_Z + 0.12, 0.22],
+			[FISH_COLORS[3], false, 0.025, 5.2, BOTTOM + 0.26, TANK_Z + 0.14, 0.24]]:
 		var body := _mat("fish_%d" % _fish.size(), f[0])
 		var pivot := Node3D.new()
 		pivot.name = "Fish%d" % (_fish.size() + 1)

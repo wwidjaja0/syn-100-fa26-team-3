@@ -115,10 +115,20 @@ What's in the room so far:
   with its live readings (water temperature, pH, dissolved oxygen, each with its safe band, all out of range) and three
   item slots that take anything for now. The first visit plays the player's thoughts on what's happening to the
   ocean. The tank is `scenes/fish_tank.tscn` (`scripts/room/fish_tank.gd`, `scripts/views/tank_view.gd`, `scripts/tank/tank_panel.gd`).
+  The fish suffer in the hot, oxygen-poor water: left alone they get stressed, then sick, then die one by one, all
+  of them within 3 days. Fixing the heat and the oxygen brings them back (`scripts/tank/fish_health.gd`); the
+  panel's title row says how they are.
 - **Microfiche map** (on the wall, left of the bench; it idles on a turning globe): a world map that starts blank
-  except around the shelter (the Pacific Northwest). Every station you reach over the radio is marked and printed in;
+  except around the shelter (the Pacific Northwest). The other cabins are marked in grey; a station that calls you
+  over the radio (San Diego, London) gets a red blip and its area printed in, and the map centres on it next time;
   hover a mark to read that station's problems. Zoom goes 1/4, 1/2, full scale, then 4x, which is a printed area's
   detail map (more towns, every river, named peaks). Clicking a printed area jumps straight to its detail map.
+
+**The opening.** Start Game first plays a short 3D sequence of the world outside while the opening monologue runs:
+a living ocean and reef, a smoking harbour city, the reef bleaching, the city drowning in a storm under Project
+Rebirth's ouroboros, the cabins on the peaks, the radio network round the globe, and this cabin on its summit
+until dawn. Esc skips it. Then the cabin, where the player's first thoughts pan the view to the cabinets
+(`scripts/intro/intro.gd`, `intro_world.gd`).
 
 **Menus.** The title screen, the pause / settings menu and the how-to-play page share one look
 (`scripts/ui/menu_draw.gd`, `scripts/ui/how_to_play.gd`). Starting a game opens how to play first; the pause
@@ -206,6 +216,7 @@ screenshots, so you can compare them before and after a change:
 ```sh
 godot --path . -- --demo screens                              # walkthrough -> screens/*.png
 godot --path . -- --demo screens --raw                        # one unprocessed lit frame + the object-id mask
+godot --path . -- --demo screens --intro                      # the opening: two shots of each beat
 godot --path . --rendering-driver opengl3 -- --demo screens   # the same through Compatibility (as on the web)
 ```
 

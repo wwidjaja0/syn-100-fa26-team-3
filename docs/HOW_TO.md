@@ -94,6 +94,9 @@ Stations live in `data/stations.json` (the current ones are placeholders):
 }
 ```
 
+- `"story": true` makes it one of the story's stations: hidden until it's contacted, then a red blip and bold red
+  name. Without it the station is background, always shown in grey. A radio entry in `data/dialogue.json` with
+  `"station": "<id>"` contacts it when the call plays.
 - `lat`/`lon` are in degrees, with north and east positive. `reveal_deg` is the radius printed on the map once the
   station is reached. Text uses the pixel font's characters.
 - Areas printed from the start go in `revealed` (`id`, `name`, `lat`, `lon`, `radius_deg`).
@@ -237,6 +240,11 @@ In `scripts/dev/debug_menu.gd`, add a line to `commands()`:
 Keys 1–9 then 0 run the lines in order, so the key shown must match the line's position. There are ten keys and all
 ten are taken, so to add a command, replace one or make the "CLOSE THIS MENU" line (Esc does the same) yours. `say()` shows a feedback line for
 3 seconds. Set `ENABLED := false` to remove the menu from a release.
+
+## Point the camera at what a monologue is about
+
+Give the entry in `data/dialogue.json` a `"look"` list, one room object group per line (`""` to stay put):
+`"look": ["", "cabinet"]`. While that line is up in the room, `room_camera.gd` pans to centre the object.
 
 ## Add a step to the screenshot demo
 

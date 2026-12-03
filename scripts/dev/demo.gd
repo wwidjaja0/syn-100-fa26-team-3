@@ -6,6 +6,7 @@ extends Node
 ##     godot --path . -- --demo screens --raw      # one unprocessed frame + the object mask
 ##     godot --path . -- --demo screens --menus    # the title screen, how to play, settings, pause
 ##     godot --path . -- --demo screens --dialogue # the dialogue box: portraits, speakers, mid-line
+##     godot --path . -- --demo screens --intro    # the opening: two shots of each of its beats
 ##
 ## Add --rendering-driver opengl3 (before --) to check the Compatibility renderer the web build uses.
 ## Compare the screenshots before and after a change to catch regressions.
@@ -23,6 +24,9 @@ func start_if_asked(main: Node) -> void:
 	main.skip_intro_help = true          # the walkthrough and the menu shots start without the how-to card
 	if args.has("--menus"):
 		_menus(args[i + 1] if i + 1 < args.size() else "user://shots")
+		return
+	if args.has("--intro"):
+		_intro(args[i + 1] if i + 1 < args.size() else "user://shots")
 		return
 	main.start_menu.active = false       # the walkthrough starts in the room, past the title screen
 	main.start_menu.visible = false
@@ -71,6 +75,47 @@ func _menu_shot(out: String, shot_name: String) -> void:
 	get_viewport().get_texture().get_image().save_png(out.path_join(shot_name + ".png"))
 
 
+## the opening (intro/intro.gd): each line's beat early on and late in its camera move, then the
+## cabin it hands over to
+func _intro(out: String) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS          # the how-to card pauses the tree
+	DirAccess.make_dir_recursive_absolute(out)
+	FileAccess.open(out.path_join(".gdignore"), FileAccess.WRITE)
+	_main.start_menu.active = false
+	_main.start_menu.visible = false
+	_main.pause_menu.pause_button_enabled = true
+	_main.skip_intro_help = false
+	_main.start_game()
+	_main.cursor_override = Vector2(-50, -50)
+	var intro = _main.intro
+	var shot := -1
+	var late := false
+	while intro.playing:
+		await get_tree().process_frame
+		if intro._beat != shot and intro._beat_t >= 1.3 and intro.fade < 0.05:
+			shot = intro._beat
+			late = false
+			await _shot_now(out, "intro_%02d_a" % shot)
+		elif intro._beat == shot and not late and intro._beat_t >= 5.5:
+			late = true
+			await _shot_now(out, "intro_%02d_b" % shot)
+	for f in 30:
+		await get_tree().process_frame
+	await _shot_now(out, "intro_end")
+	_main.pause_menu.resume()
+	for f in 200:                        # the cabin's monologue pans to the cabinets
+		await get_tree().process_frame
+		if _main.ui.dialogue.is_active() and _main.ui.dialogue.current_line_idx == 0 and _main.ui.dialogue.line_typed():
+			_main.ui.dialogue.skip_or_advance()
+	await _shot_now(out, "intro_cabin")
+	get_tree().quit()
+
+
+func _shot_now(out: String, shot_name: String) -> void:
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png(out.path_join(shot_name + ".png"))
+
+
 ## a plain lit frame (no post shader, no UI) and the object-id mask, for matching Blender's renders
 func _raw(out: String) -> void:
 	_main.screen.material = null
@@ -87,9 +132,9 @@ func _raw(out: String) -> void:
 const DIALOGUE_SHOTS := [
 	["intro_wake", 0, "dlg_1_monologue_talking", false],
 	["intro_wake", 0, "dlg_2_monologue", true],
-	["radio_aquarium_1", 0, "dlg_3_beacon_talking", false],
-	["radio_aquarium_1", 3, "dlg_4_player_replies", true],
-	["radio_aquarium_2", 0, "dlg_5_dispatch", true],
+	["mission1_call", 0, "dlg_3_beacon_talking", false],
+	["mission1_call", 3, "dlg_4_player_replies", true],
+	["mission2_call", 0, "dlg_5_dispatch", true],
 ]
 
 
@@ -134,10 +179,10 @@ const STEPS := [
 	[321, "hover", "sky", Vector2(40, -14)], [330, "shot", "07b_hover_open_window"], [331, "click"], [460, "shot", "08_closed_again"],
 	[461, "pan", "right"], [485, "shot", "08b_pushing_right"], [540, "hover", "microfiche"], [560, "shot", "09_hover_fiche"],
 	[561, "click"], [575, "shot", "10_fiche_blank"],
-	[576, "contact", ["kl7_anchorage", "du1_manila", "5n_lagos", "cx_montevideo"]],
-	[577, "fiche_center", Vector2(57.0, -142.0)], [580, "shot", "10b_fiche_marks"],
-	[581, "fiche_mark", "kl7_anchorage"], [590, "shot", "10c_fiche_note"],
-	[591, "fiche_click", "kl7_anchorage"], [594, "shot", "10d_fiche_zoomed"],
+	[576, "contact", ["w6_san_diego", "g_london", "kl7_anchorage", "du1_manila"]],
+	[577, "fiche_center", Vector2(42.0, -125.0)], [580, "shot", "10b_fiche_marks"],
+	[581, "fiche_mark", "w6_san_diego"], [590, "shot", "10c_fiche_note"],
+	[591, "fiche_click", "w6_san_diego"], [594, "shot", "10d_fiche_zoomed"],
 	[595, "point", Vector2(447, 130)], [603, "shot", "10e_fiche_zoomed_panning"],
 	[604, "close_box"], [608, "shot", "11_fiche_close_hover"], [609, "click"], [620, "shot", "12_back"],
 	[621, "hover", "cabinet", Vector2(0, -20)], [640, "shot", "13_hover_cabinet"], [641, "click"],
@@ -175,7 +220,7 @@ const STEPS := [
 
   [1606, "debug"], [1615, "shot", "49_debug_menu"],
   [1616, "dialogue", "hint_use_radio"], [1640, "shot", "50_dialogue_monologue"],
-  [1641, "radio_dialogue", "radio_aquarium_1"], [1665, "shot", "51_dialogue_radio"],
+  [1641, "radio_dialogue", "mission1_call"], [1665, "shot", "51_dialogue_radio"],
   [1666, "dialogue_line", 3], [1675, "shot", "52_dialogue_reply"],
   [1676, "finish_radio_dialogue"],
   [1687, "open_journal"], [1700, "shot", "53_radio_journal"],
@@ -416,6 +461,8 @@ func _do(s: Array, out: String) -> void:
 		"fixlog":                        # print the reef fixes' state
 			var f = main.reef_fixes
 			var r: Array = main.tank_panel.readings
+			print("demo fish @%d day %d: health=%.2f state=%s severity=%.2f" % [main.clock, GameState.day,
+				main.fish_health.health, main.fish_health.label(), main.fish_health.severity()])
 			print("demo fixes @%d day %d: lantern=%s feeder_high=%s nutrients=%.2f aerator=%s(%.0fs) ice=%.2f lettuce=%s cabin=%.1f tank=%.1f o2=%.1f ph=%.2f inv=%s reported=%s queue=%d" % [
 				main.clock, GameState.day, f.lantern_lit, f.feeder_high, f.nutrients, f.aerator, f.aerator_left, f.ice,
 				f.lettuce, main.climate.temp, r[0].value, r[2].value, r[1].value,

@@ -9,6 +9,8 @@ extends Node
 ##   * when a close-up view (scripts/views/) is opening or open, its camera pose is blended in
 ##     instead. The ceiling stays where it is. A popup (dialogue, the map) stops the pan.
 ##   * while the title screen is up (main.landing_active) it drifts slowly side to side instead.
+##   * while a monologue line is about something in the room (data/dialogue.json's "look", e.g. the
+##     cabinets or the leaking sandbags), it pans over to centre that object, then holds.
 ## `push` (-1..1) tells overlay.gd to draw the edge chevrons.
 
 const EDGE := 48.0                      # px from the screen edge where the cursor starts pushing
@@ -20,6 +22,7 @@ const CAM_MAX := 3.0
 const LANDING_SWEEP := 0.39             # title-screen drift: this share of the left..right range each way
 const LANDING_PERIOD := 22.0            # ... and seconds per full sweep
 const ORTHO_WIDTH := 6.6                # m across the screen (matches the Blender camera)
+const LOOK_GAIN := 1.4                  # pan push per metre still to go to a line's object
 
 var push := 0.0                         # -1..1: how hard the cursor (or A/D) is pushing the view
 var cam_px := 0.0                       # the pan in whole screen pixels (the post shader's dither follows it)
@@ -39,6 +42,7 @@ var _edge_hold := false                 # after a panel or close-up the cursor m
                                         # (BACK is top-left): no edge-push until it has left the band
 var _web_out := Vector2.ZERO            # web: which way the pointer left the page
 var _web_callbacks := []                # keeps the JavaScript callbacks alive
+var _look_xs := {}                      # room object group -> the camera x that centres it
 
 
 func setup(main: Node, meta: Dictionary, _room: Node3D, camera: Camera3D, mask_cam: Camera3D) -> void:
@@ -80,6 +84,31 @@ func update(delta: float) -> void:
 		_main.materials.set_outline_zoom(minf(1.0, pose[1] / _size), pose[1] / _main.W)
 
 
+## the camera x the current monologue line wants (its "look" object centred), or NAN
+func _look_x() -> float:
+	if _main.landing_active or _main.intro.playing or _main.active_view() != null:
+		return NAN
+	var target: String = _main.ui.dialogue.look_target()
+	if target == "":
+		return NAN
+	if not _look_xs.has(target):
+		var g: Node3D = _main.picker.groups.get(target)
+		var at := NAN
+		if g != null:
+			var box := AABB()
+			var first := true
+			for mi: MeshInstance3D in g.find_children("*", "MeshInstance3D", true, false):
+				var b := mi.global_transform * mi.get_aabb()
+				box = b if first else box.merge(b)
+				first = false
+			if not first:
+				at = clampf(box.get_center().x, CAM_MIN, CAM_MAX)
+		if is_nan(at):
+			push_warning("room_camera: no room object '%s' to look at" % target)
+		_look_xs[target] = at
+	return _look_xs[target]
+
+
 func panning() -> bool:
 	return absf(velocity) > 0.05
 
@@ -97,6 +126,12 @@ func _update_push() -> void:
 		var amplitude := (_x_right - _x_left) * LANDING_SWEEP
 		x = centre + amplitude * cos(_main.clock * TAU / (_main.TICK * LANDING_PERIOD))
 		velocity = 0.0
+		return
+	var look := _look_x()
+	if not is_nan(look):                 # a monologue line points at something: glide over to it
+		var to_go := look - x
+		push = clampf(to_go * LOOK_GAIN, -1.0, 1.0) if absf(to_go) > 0.02 else 0.0
+		_edge_hold = true
 		return
 	var ui = _main.ui
 	if _main.active_view() != null or ui.top_modal() != "":
