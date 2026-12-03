@@ -1,18 +1,10 @@
 {
-  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). tutorial_*, mission1_* (except mission1_call, in radio_chatter) and mission2_* are not triggered by any code yet; story_cues holds the objective texts for them.",
+  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); story_cues holds the objective texts for the cues to come.",
   "_characters_note": "Who can speak. 'character' on an entry says who speaks its lines (default: you); a line can also be {\"who\": id, \"text\": ...}. 'voice' is the Undertale-style blip standing in for voice acting (see UiSounds.add_voice); 'every' is letters per blip. 'portrait' (optional) is a PNG strip of idle | talking | blinking frames; without one, scripts/ui/portraits.gd draws a placeholder.",
   "characters": {
     "you": {
       "name": "YOU",
       "voice": {"wave": "triangle", "pitch": 175, "jitter": 1, "length": 0.05, "loudness": 0.34}
-    },
-    "cabin_9": {
-      "name": "CABIN 9",
-      "voice": {"wave": "square", "duty": 0.5, "pitch": 220, "jitter": 2, "length": 0.05, "noise": 0.2, "crush": 3, "loudness": 0.16}
-    },
-    "harbor": {
-      "name": "HARBORMASTER",
-      "voice": {"wave": "square", "duty": 0.25, "pitch": 165, "jitter": 1, "length": 0.05, "noise": 0.15, "crush": 3, "loudness": 0.17}
     },
     "surfer": {
       "name": "SAN DIEGO",
@@ -87,7 +79,7 @@
       "title": "PA SPEAKER",
       "once_flag": "dlg_inspect_speaker_seen",
       "lines": [
-        "THE SHELTER PA SPEAKER. THE STATUS LED STILL BREATHES, EVEN WITH THE LINE DEAD."
+        "THE STATION'S PA SPEAKER. THE STATUS LED STILL BREATHES, EVEN WITH THE LINE DEAD."
       ]
     },
     "inspect_lantern": {
@@ -486,7 +478,7 @@
       "character": "you",
       "lines": [
         "ALL STATIONS, THIS IS STATION 067. I GOT MY TANK DOWN A DEGREE AND A HALF WITH A BOTTLE OF ICE.",
-        "TRY IT ON YOUR REEFS."
+        "SAN DIEGO, MAYBE TRY IT ON YOUR KELP."
       ]
     },
     "report_aerator": {
@@ -496,7 +488,7 @@
       "character": "you",
       "lines": [
         "ALL STATIONS, THIS IS STATION 067. BUBBLES FIXED THE OXYGEN IN MY TANK: AN AIR PUMP, A TUBE AND A BATTERY.",
-        "IT COULD WORK FOR THE BAY."
+        "LONDON, YOUR BUBBLER IDEA WORKS. IT COULD WORK FOR THE THAMES."
       ]
     },
     "report_lettuce": {
@@ -511,55 +503,59 @@
     },
     "reply_ice": {
       "style": "radio",
-      "speaker": "RADIO // CABIN 9",
-      "title": "CABIN 9: ICE",
-      "character": "cabin_9",
+      "speaker": "RADIO // SAN DIEGO",
+      "title": "SAN DIEGO: ICE",
+      "character": "surfer",
       "lines": [
-        "CABIN 9 HERE. ICE? WE'VE GOT THREE HUNDRED KILOMETRES OF REEF AND NO FREEZER FOR A HUNDRED MILES.",
-        "THE OCEAN SOAKS UP NEARLY ALL THE WORLD'S EXTRA HEAT. YOU CAN'T ICE THAT. AND I BET YOURS HAS MELTED ALREADY.",
+        "DUDE, I LOVE THE ENERGY. BUT WE'VE GOT LIKE A HUNDRED MILES OF COAST OUT HERE, AND ZERO FREEZERS.",
+        "THE OCEAN SOAKS UP BASICALLY ALL THE WORLD'S EXTRA HEAT, BRO. YOU CAN'T ICE THAT.",
+        "AND I BET YOUR ICE ALREADY MELTED, HUH?",
         {"who": "you", "text": "...IT HAS."}
       ]
     },
     "reply_aerator": {
       "style": "radio",
-      "speaker": "RADIO // CABIN 9",
-      "title": "CABIN 9: BUBBLES",
-      "character": "cabin_9",
+      "speaker": "RADIO // LONDON STATION 007",
+      "title": "LONDON: BUBBLERS",
+      "character": "london",
       "lines": [
-        "CABIN 9. YOU CAN'T BUBBLE A WHOLE BAY. AND WHAT HAPPENS WHEN THE BATTERY DIES?",
-        "THE DEAD ZONES OUT THERE ARE BIGGER THAN SOME COUNTRIES. THEY COME FROM WHAT WASHES DOWN THE RIVERS.",
-        {"who": "you", "text": "THE PUMP'S ALREADY STOPPED."}
+        "BAD NEWS, MATE. WE PUT THE BUBBLERS IN, AND THEY WORKED... FOR ABOUT A DAY. THEN THE BATTERIES DIED.",
+        "TURNS OUT THE THAMES IS RATHER LONG. YOU CAN'T BUBBLE A WHOLE RIVER, AND THE BAD WATER JUST KEEPS COMING DOWN FROM UPSTREAM.",
+        {"who": "you", "text": "MINE STOPPED TOO. THE PUMP'S BATTERY IS FLAT."},
+        "SOMETHING'S TURNING THAT WATER BAD IN THE FIRST PLACE. FIND OUT WHAT, AND WE'LL STOP IT AT THE SOURCE."
       ]
     },
     "reply_lettuce": {
       "style": "radio",
-      "speaker": "RADIO // CABIN 9",
-      "title": "CABIN 9: SEAWEED",
-      "character": "cabin_9",
+      "speaker": "RADIO // SAN DIEGO",
+      "title": "SAN DIEGO: SEAWEED",
+      "character": "surfer",
       "lines": [
-        "CABIN 9. SEAWEED HELPS RIGHT AROUND THE BED, SURE. IT CAN'T SOAK UP A WHOLE OCEAN'S CO2.",
-        "AND IT DIES BACK. WHEN IT ROTS, THE CARBON GOES RIGHT BACK IN. THE ONLY WAY TO FIX THE WATER IS TO STOP PUTTING CO2 IN THE AIR."
+        "SEA LETTUCE? TOTALLY TASTY, BRO. BUT IT ONLY HELPS RIGHT AROUND WHERE IT'S GROWING.",
+        "AND IT DIES BACK, DUDE. WHEN IT ROTS, ALL THAT CARBON GOES RIGHT BACK IN THE WATER.",
+        "THE ONLY WAY TO REALLY FIX THE WATER IS TO STOP PUTTING CO2 IN THE AIR. BUMMER, BUT TRUE."
       ]
     },
     "reply_lantern": {
       "style": "radio",
-      "speaker": "RADIO // HARBORMASTER",
-      "title": "HARBORMASTER: FUEL",
-      "character": "harbor",
+      "speaker": "RADIO // SAN DIEGO",
+      "title": "SAN DIEGO: THE FUEL",
+      "character": "surfer",
       "lines": [
-        "HARBORMASTER TO ALL STATIONS. WE HEARD YOU ABOUT THE FUEL.",
-        "THE GENERATORS AND THE BURNERS ARE OFF UP AND DOWN THE COAST. THE SEA'S STILL WARMING, BUT IT'S STOPPED GETTING WORSE.",
-        "IF EVERYONE KEEPS IT UP, THE REEFS GET A CHANCE."
+        "DUUUDE! WE HEARD YOU ABOUT THE FUEL!",
+        "THE GENERATORS AND BURNERS ARE OFF UP AND DOWN THE WHOLE COAST. THE WATER'S STILL WARM, BUT IT'S STOPPED GETTING WORSE.",
+        "IF EVERYBODY KEEPS IT UP, THE KELP AND THE CORAL GET A SHOT AT COMING BACK. STOKED, BRO! SHAKAAA!"
       ]
     },
     "reply_feeder": {
       "style": "radio",
-      "speaker": "RADIO // HARBORMASTER",
-      "title": "HARBORMASTER: THE RIVER",
-      "character": "harbor",
+      "speaker": "RADIO // LONDON STATION 007",
+      "title": "LONDON: THE RIVER",
+      "character": "london",
       "lines": [
-        "HARBORMASTER TO ALL STATIONS. THE FARMS UPRIVER CUT BACK THEIR FERTILIZER AFTER YOUR CALL.",
-        "THE FISHERMEN SAY THE WATER'S CLEARING OFF THE RIVER MOUTH. THERE'S OXYGEN IN THE BAY AGAIN."
+        "LONDON HERE! WE PASSED ON WHAT YOU SAID, AND THE FARMS UPRIVER CUT BACK THEIR FERTILIZER.",
+        "THE WATER'S CLEARING, AND THE FISH HAVE STOPPED GASPING. THERE'S OXYGEN IN THE THAMES AGAIN!",
+        "TURNS OUT THE BEST BUBBLER IS JUST NOT POURING MUCK IN. WHO KNEW? CHEERS, MATE. YOU'RE A LEGEND!"
       ]
     },
     "tutorial_cabinet_opened": {
@@ -599,246 +595,6 @@
         "ALRIGHT, I'VE GOT SUPPLIES, A WORKBENCH, A TESTING TANK, AND A WAY TO CONTACT THE OUTSIDE WORLD.",
         "NOW... LET'S SEE IF I CAN ACTUALLY MAKE A DIFFERENCE."
       ]
-    },
-    "mission1_sample": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL SAMPLE",
-      "once_flag": "dlg_m1_sample_seen",
-      "lines": [
-        "WHOA... THAT'S A LOT OF OIL. I NEED TO FIGURE OUT HOW TO CLEAN THIS UP WITHOUT REMOVING ALL THE WATER."
-      ]
-    },
-    "mission1_cabinets": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_cabinets_seen",
-      "lines": [
-        "LET'S SEE WHAT WE'VE GOT TO WORK WITH. NOT EXACTLY THE MOST ADVANCED EQUIPMENT, BUT I'M SURE SOMETHING HERE COULD BE USEFUL."
-      ]
-    },
-    "mission1_workbench": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_workbench_seen",
-      "lines": [
-        "HMM... THE SURFER MENTIONED SOMETHING THAT COULD SOAK UP OIL. MAYBE I SHOULD THINK ABOUT WHICH MATERIALS WOULD WORK BEST.",
-        "BUT ABSORBING THE OIL IS ONLY HALF THE PROBLEM. HOW CAN I KEEP IT FROM SPREADING ACROSS THE WATER?"
-      ]
-    },
-    "mission1_craft_hint": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_craft_hint_seen",
-      "lines": [
-        "I WONDER IF I COULD COMBINE A FEW OF THESE MATERIALS TO MAKE SOMETHING USEFUL. GUESS IT'S TIME TO EXPERIMENT!"
-      ]
-    },
-    "mission1_crafted": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_crafted_seen",
-      "lines": [
-        "WELL, IT LOOKS PROMISING. BUT JUST BECAUSE IT LOOKS GOOD DOESN'T MEAN IT'LL WORK."
-      ]
-    },
-    "mission1_test": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_test_seen",
-      "lines": [
-        "LET'S SEE HOW WELL THIS HANDLES THE OIL. I SHOULD PAY ATTENTION TO HOW MUCH OIL IT REMOVES AND WHETHER IT AFFECTS THE WATER."
-      ]
-    },
-    "mission1_fail": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "repeatable": true,
-      "lines": [
-        "HMM... NOT QUITE WHAT I WAS HOPING FOR. MAYBE I SHOULD TRY A DIFFERENT COMBINATION OF MATERIALS."
-      ]
-    },
-    "mission1_success": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "OIL CLEANUP",
-      "once_flag": "dlg_m1_success_seen",
-      "lines": [
-        "HEY, IT ACTUALLY WORKED! NOW I JUST NEED TO SEND THESE RESULTS BACK TO SAN DIEGO."
-      ]
-    },
-    "mission2_call": {
-      "style": "radio",
-      "speaker": "RADIO // LONDON STATION 007",
-      "title": "LONDON: THE THAMES",
-      "character": "london",
-      "once_flag": "dlg_m2_call",
-      "lines": [
-        "ELLO, GOVERNOR! CAN ANYONE HEAR ME ACROSS THE POND?",
-        "THIS IS LONDON RESEARCH STATION 007, AND BLIMEY, WE'VE GOT OURSELVES A RIGHT MESS HERE IN THE RIVER THAMES!",
-        {"who": "you", "text": "LOUD AND CLEAR, LONDON! WHAT'S GOING ON OVER THERE?"},
-        "PLASTIC, MATE! ABSOLUTELY EVERYWHERE! BOTTLES, WRAPPERS, TINY LITTLE BITS FLOATING ABOUT.",
-        "IT'S GETTING TANGLED IN THE PLANTS AND CAUSING ALL SORTS OF TROUBLE FOR OUR WILDLIFE. A PROPER NIGHTMARE!",
-        {"who": "you", "text": "THAT SOUNDS TERRIBLE! HAVE YOU GUYS COME UP WITH ANYTHING TO FIX IT?"},
-        "WELL, WE'VE HAD A BIT OF A BRAINSTORM, AND I'VE GOT A CRACKING IDEA!",
-        "WHAT IF WE JUST CHUCK A MASSIVE NET ACROSS THE RIVER? CATCH EVERYTHING IN ONE GO!",
-        "OR BETTER YET, BLOCK THE WHOLE THING OFF! CAN'T HAVE PLASTIC FLOATING DOWNSTREAM IF NOTHING'S FLOATING DOWNSTREAM, EH?",
-        "ABSOLUTELY GENIUS, IF I DO SAY SO MYSELF!",
-        {"who": "you", "text": "THAT ACTUALLY SOUNDS LIKE A PRETTY GOOD IDEA! WE COULD TRY MAKING A SMALLER VERSION TO TEST IT OUT."},
-        "LOVELY JUBBLY! KNEW YOU LOT WOULD SEE THE BRILLIANCE!",
-        "WE'VE GOT A FEW ODDS AND ENDS LYING ABOUT, BUT NOTHING FANCY. SOME OLD CLOTHES, PLASTIC BOTTLES, AND WHATEVER ELSE WE CAN SCROUNGE UP.",
-        "RECKON YOU COULD WHIP SOMETHING UP WITH THAT?",
-        {"who": "you", "text": "YOU GOT IT! WE'LL START EXPERIMENTING AND SEE WHAT WE CAN COME UP WITH!"},
-        "BRILLIANT, MATE! WE'LL SEND A SAMPLE OF OUR FILTHY THAMES WATER YOUR WAY STRAIGHT AWAY!",
-        "GIVE THAT CONTRAPTION A PROPER TEST AND SEND US THE DESIGN WHEN IT'S READY.",
-        "WE'LL HAVE THIS RIVER CLEANED UP BEFORE TEA TIME! CHEERS, MATES!"
-      ]
-    },
-    "mission2_sample": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "PLASTIC SAMPLE",
-      "once_flag": "dlg_m2_sample_seen",
-      "lines": [
-        "WHOA... LONDON WASN'T KIDDING. THERE'S PLASTIC FLOATING EVERYWHERE!",
-        "GUESS IT'S TIME TO PUT THEIR GIANT NET IDEA TO THE TEST."
-      ]
-    },
-    "mission2_cabinets": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "PLASTIC CLEANUP",
-      "once_flag": "dlg_m2_cabinets_seen",
-      "lines": [
-        "LET'S SEE... OLD T-SHIRTS, STRING, PLASTIC BOTTLES, AND SOME OTHER RANDOM SUPPLIES. SURELY I CAN MAKE A NET OUT OF SOMETHING HERE."
-      ]
-    },
-    "mission2_workbench": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "PLASTIC CLEANUP",
-      "once_flag": "dlg_m2_workbench_seen",
-      "lines": [
-        "LONDON'S IDEA SEEMS SIMPLE ENOUGH. IF I CAN MAKE SOMETHING BIG ENOUGH TO CATCH ALL THE PLASTIC, NOTHING SHOULD GET THROUGH!"
-      ]
-    },
-    "mission2_net_hint": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "PLASTIC CLEANUP",
-      "once_flag": "dlg_m2_net_hint_seen",
-      "lines": [
-        "HMM... I'LL NEED SOMETHING TO CATCH THE PLASTIC AND SOMETHING TO HOLD IT ALL TOGETHER. MAYBE I CAN COMBINE A FEW OF THESE MATERIALS."
-      ]
-    },
-    "mission2_net_crafted": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "THE GIANT NET",
-      "once_flag": "dlg_m2_net_crafted_seen",
-      "lines": [
-        "THERE WE GO! THAT SHOULD STOP JUST ABOUT ANYTHING FROM GETTING PAST. LONDON IS GOING TO LOVE THIS!"
-      ]
-    },
-    "mission2_net_test": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "THE GIANT NET",
-      "once_flag": "dlg_m2_net_test_seen",
-      "lines": [
-        "ALRIGHT, LET'S SEE HOW MUCH PLASTIC THIS THING CAN CATCH!"
-      ]
-    },
-    "mission2_net_result": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "THE GIANT NET",
-      "once_flag": "dlg_m2_net_result_seen",
-      "lines": [
-        "WAIT A SECOND... IT'S CATCHING THE PLASTIC, BUT IT'S ALSO STOPPING THE WATER FROM FLOWING!",
-        "HUH... GUESS CATCHING EVERYTHING ISN'T NECESSARILY A GOOD THING.",
-        "MAYBE THERE'S A WAY TO SEPARATE THE PLASTIC WITHOUT BLOCKING THE ENTIRE RIVER."
-      ]
-    },
-    "mission2_rethink": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_rethink_seen",
-      "lines": [
-        "MAYBE I DON'T NEED TO STOP EVERYTHING. I JUST NEED TO SEPARATE THE PLASTIC FROM THE WATER."
-      ]
-    },
-    "mission2_filter_cabinets": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_filter_cabinets_seen",
-      "lines": [
-        "LET'S SEE WHAT ELSE I'VE GOT... A COFFEE FILTER, SOME OLD CLOTHES, AND PLASTIC BOTTLES. HMM... MAYBE SOMETHING HERE COULD WORK BETTER."
-      ]
-    },
-    "mission2_filter_workbench": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_filter_workbench_seen",
-      "lines": [
-        "THE PLASTIC PIECES AREN'T ALL THE SAME SIZE.",
-        "I WONDER IF DIFFERENT MATERIALS COULD CATCH DIFFERENT PIECES WHILE STILL LETTING WATER THROUGH."
-      ]
-    },
-    "mission2_filter_crafting": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_filter_crafting_seen",
-      "lines": [
-        "INTERESTING... MAYBE I COULD COMBINE A FEW MATERIALS INSTEAD OF RELYING ON JUST ONE."
-      ]
-    },
-    "mission2_filter_crafted": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_filter_crafted_seen",
-      "lines": [
-        "ALRIGHT, THIS LOOKS PROMISING! HOPEFULLY, IT'LL CATCH THE PLASTIC WITHOUT STOPPING THE WATER."
-      ]
-    },
-    "mission2_filter_test": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_filter_test_seen",
-      "lines": [
-        "HERE GOES NOTHING. LET'S SEE IF THE WATER CAN PASS THROUGH WHILE THE PLASTIC GETS LEFT BEHIND."
-      ]
-    },
-    "mission2_fail": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "repeatable": true,
-      "lines": [
-        "HMM... STILL NOT QUITE RIGHT. MAYBE I SHOULD RETHINK WHICH MATERIALS I'M USING OR HOW THEY'RE ARRANGED."
-      ]
-    },
-    "mission2_success": {
-      "style": "monologue",
-      "speaker": "INTERNAL MONOLOGUE",
-      "title": "A BETTER FILTER",
-      "once_flag": "dlg_m2_success_seen",
-      "lines": [
-        "HEY, IT WORKED! THE WATER IS FLOWING THROUGH, AND THE PLASTIC IS GETTING CAUGHT!",
-        "NOW THAT'S SOMETHING LONDON COULD ACTUALLY USE. TIME TO SEND THEM THE UPDATED DESIGN!"
-      ]
     }
   },
   "radio_chatter": [
@@ -846,27 +602,40 @@
       "id": "mission1_call",
       "style": "radio",
       "speaker": "RADIO // SAN DIEGO",
-      "title": "SAN DIEGO: BLACK GOO",
+      "title": "SAN DIEGO: HOT WATER",
       "character": "surfer",
       "priority": true,
-      "once_flag": "dlg_m1_call",
+      "once_flag": "dlg_mission1_call",
       "lines": [
-        "DUUUUUDE! RIGHTEOUS GREETINGS, MY FELLOW OCEAN-LOVING AMIGOS!",
-        "THIS IS YOUR BRO COMING AT YA LIVE FROM SUNNY SAN DIEGO, CALIFORNIAAAA!",
-        "AND DUDES, WE GOT OURSELVES A TOTALLY UN-RIGHTEOUS SITUATION OUT HERE!",
-        "THERE'S THIS GNARLY BLACK GOO FLOATING ALL OVER OUR BEAUTIFUL BLUE OCEAN, BRO!",
-        "IT'S STICKING TO OUR TURTLE HOMIES, MESSING WITH THE FISHIES, AND TOTALLY HARSHING MOTHER NATURE'S VIBE! MAJOR WIPEOUT, DUDES!",
-        {"who": "you", "text": "WHOA! THAT SOUNDS PRETTY SERIOUS! HAVE YOU GUYS THOUGHT OF ANY WAYS TO CLEAN IT UP?"},
-        "OHHH, TOTALLY, MY DUDES! ME AND THE BROS HAVE BEEN PUTTING OUR NOGGINS TOGETHER...",
-        "WE'RE THINKING WE GOTTA INVENT SOME KIND OF RADICAL CONTRAPTION THAT CAN SOAK UP THAT NASTY OIL WITHOUT SUCKING UP ALL THAT SWEET OCEAN WATER, YA FEEL ME?",
-        "BUT HERE'S THE KICKER, BROSKI! WE'RE RUNNING LOW ON SUPPLIES!",
-        "ALL WE'VE GOT ARE SOME SPONGES, COTTON, OLD T-SHIRTS, PLASTIC CONTAINERS, AND WHATEVER OTHER RANDOM GOODIES WE CAN SCROUNGE UP.",
-        "THINK YOU BRAINY DUDES CAN WHIP UP A TOTALLY TUBULAR PROTOTYPE?",
-        {"who": "you", "text": "YOU GOT IT! WE'LL START EXPERIMENTING WITH THE MATERIALS AND SEE WHAT WE CAN COME UP WITH!"},
-        "YEEEEW! THAT'S WHAT I'M TALKING ABOUT, MY DUDES!",
-        "WE'LL SEND A SAMPLE OF OUR GNARLY OCEAN WATER YOUR WAY ASAP! GIVE THAT BAD BOY A TEST RUN AND SEND THOSE SWEET DESIGNS BACK TO US!",
-        "OUR LITTLE OCEAN BUDDIES ARE COUNTING ON YA!",
-        "NOW GO FORTH, RIDE THE WAVE OF SCIENCE, AND SAVE THE BIG BLUE! COWABUNGAAAA, DUDES! SHAKAAAA!"
+        "DUUUUDE! IS THIS THING ON? RIGHTEOUS GREETINGS FROM SUNNY SAN DIEGO, CALIFORNIAAAA!",
+        "OKAY, SO, BAD NEWS, BRO. THE WATER OUT HERE IS GNARLY WARM. LIKE, HOT TUB WARM. AT SIX IN THE MORNING.",
+        "OUR KELP FOREST IS ALL BROWN AND MUSHY, AND THE CORAL'S GONE TOTALLY WHITE. IT'S A GHOST TOWN DOWN THERE, MAN.",
+        {"who": "you", "text": "THAT'S THE HEAT. CORALS START TO BLEACH ONCE THE WATER STAYS ABOVE ABOUT 30 DEGREES."},
+        "THAT'S WHAT I'M SAYING, DUDE! SO HOW DO YOU COOL OFF A WHOLE OCEAN? ASKING FOR A FRIEND. THE FRIEND IS THE OCEAN.",
+        {"who": "you", "text": "MY REEF TANK'S RUNNING HOT TOO. I'LL FIGURE OUT WHAT'S HEATING IT, AND WHAT ACTUALLY COOLS IT DOWN."},
+        "RADICAL! TEST IT IN YOUR LITTLE TANK, THEN HIT US BACK ON THE RADIO WITH WHATEVER WORKS.",
+        "OUR TURTLE HOMIES ARE COUNTING ON YA! RIDE THE WAVE OF SCIENCE, DUDE! SHAKAAAA!"
+      ]
+    },
+    {
+      "id": "mission2_call",
+      "style": "radio",
+      "speaker": "RADIO // LONDON STATION 007",
+      "title": "LONDON: THE THAMES",
+      "character": "london",
+      "priority": true,
+      "once_flag": "dlg_mission2_call",
+      "lines": [
+        "ELLO? ELLO! CAN ANYONE HEAR ME ACROSS THE POND? THIS IS LONDON RESEARCH STATION 007!",
+        {"who": "you", "text": "LOUD AND CLEAR, LONDON! WHAT'S GOING ON OVER THERE?"},
+        "OH, IT'S A RIGHT MESS IN THE THAMES, MATE. FISH BELLY UP, AND THE ONES STILL GOING ARE GULPING AT THE SURFACE LIKE THEY'VE RUN A MARATHON.",
+        "THE WATER'S GONE ALL MURKY AND GREEN, AND IT SMELLS LIKE A WET SOCK. THERE'S NO AIR LEFT IN IT!",
+        {"who": "you", "text": "SOUNDS LIKE THE OXYGEN'S CRASHING. THE FISH IN MY TANK ARE DOING THE SAME THING."},
+        "WELL, I'VE GOT A CRACKING IDEA! WE STICK BUBBLERS IN THE RIVER. LOADS OF 'EM. FROM OXFORD ALL THE WAY OUT TO SEA!",
+        "MORE BUBBLES, MORE AIR, HAPPY FISH. ABSOLUTELY GENIUS, IF I DO SAY SO MYSELF!",
+        {"who": "you", "text": "...THAT COULD WORK. I'VE GOT AN AIR PUMP HERE. I'LL BUILD A SMALL ONE AND TRY IT IN MY TANK."},
+        "LOVELY JUBBLY! GIVE IT A PROPER TEST AND RING US BACK ON THE RADIO WHEN YOU KNOW.",
+        "WE'LL HAVE THE OLD THAMES SORTED BEFORE TEA TIME! CHEERS, MATE!"
       ]
     }
   ],
@@ -878,19 +647,11 @@
     "inspect_tank": "INSPECT THE FISH TANK",
     "inspect_map": "INSPECT THE WORLD MAP",
     "await_transmission": "AWAIT YOUR FIRST RADIO TRANSMISSION",
-    "m1_search": "SEARCH STORAGE CABINETS FOR MATERIALS",
-    "m1_workbench": "INSPECT WORKBENCH",
-    "m1_craft": "CRAFT AN OIL CLEANUP PROTOTYPE",
-    "m1_test": "TEST PROTOTYPE IN FISH TANK",
-    "m2_search": "SEARCH STORAGE CABINETS FOR MATERIALS",
-    "m2_workbench": "INSPECT WORKBENCH",
-    "m2_craft_net": "CRAFT A PLASTIC-CATCHING NET",
-    "m2_test_net": "TEST NET IN FISH TANK",
-    "m2_improve": "IMPROVE YOUR PROTOTYPE",
-    "m2_better_filter": "DEVELOP A BETTER FILTRATION SYSTEM",
-    "m2_experiment": "EXPERIMENT WITH MATERIALS AT WORKBENCH",
-    "m2_craft_filter": "CRAFT A WATER FILTRATION PROTOTYPE",
-    "m2_test_filter": "TEST WATER FILTER IN FISH TANK",
-    "m2_transmit": "TRANSMIT WATER FILTER DESIGN TO STATION 007"
+    "m1_find_heat": "FIND WHAT'S HEATING THE TANK",
+    "m1_cool": "COOL THE TANK DOWN",
+    "m1_report": "REPORT YOUR FIX TO SAN DIEGO",
+    "m2_aerator": "BUILD AN AERATOR AND TEST IT IN THE TANK",
+    "m2_source": "FIND WHAT'S USING UP THE OXYGEN",
+    "m2_report": "REPORT YOUR FIX TO LONDON"
   }
 }
