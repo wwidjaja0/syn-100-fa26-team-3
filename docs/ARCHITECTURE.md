@@ -77,6 +77,9 @@ order every frame, and routes input. Each part is one file with one job.
 | `tank/reef_fixes.gd` | The reef's heat and oxygen: the lantern's heat, the feeder's rotting load (`nutrients`), and the fixes (lantern out, feeder down, battery aerator, ice bottle, sea lettuce for the dying kelp); where the water's oxygen and pH are heading | `oxygen_goal(t)`, `exchange()`, `ph_shift()`, `lantern_heat()`, `take_ice_cooling()`, `install(id)`, `click_lantern()`, `click_feeder()` |
 | `radio/fix_reports.gd` | Each fix made, reported over the radio, and the other cabins' answers on later mornings (quick fixes: told off the next day; source fixes: good news the day after next); a quick fix's failure monologue | `record(fix)`, `failed(fix)`, `unreported()`, `report()` |
 | `radio/radio_repair.gd` | The radio close-up's slots for its missing parts (`main.radio_repair`); filling them all sets `radio_fixed` | `SLOTS`, `filled`, `showing()`, `slot_rect(id)`, `click(p, held)`, signal `changed` |
+| `audio/soundscape.gd` | The room's sounds (`main.sounds`): loops that follow the game (rain and wind at the window, muffled with the shutters shut; the leak; the purifier; the tank's pump and the aerator's bubbles; the lantern's hiss; the radio's hiss under a transmission), panned and levelled by where their object is on screen; one-shots for what the player does; thunder after lightning | `play(name, at_group, pitch, gain)`, `levels`, `update(delta)` |
+| `audio/music.gd` | The music (`main.music`): the title theme, then the cabin's two pieces with quiet gaps between, a night figure at lights out and a morning one; dips under dialogue | `title()`, `start_game()`, `night()`, `morning()`, `playing` |
+| `ui/ui_sounds.gd` | **Autoload `UiSounds`.** Menu and inventory blips, synthesized at start-up; the radio's squelch | `play(name)` |
 | `ui/overlay.gd` | Draws all UI; gets every click first; owns the open panel | `panel`, `open_panel`, `close_panel`, `handle_click`, `over_ui` |
 | `ui/inventory_bar.gd` | The slots along the bottom, the held item, items flying in, dragging | `held`, `fly`, `has_room`, `click`, `drag_released(p)` |
 | `ui/dialogue_box.gd` | The bottom dialogue box: speaker portraits (you left, the other speaker right), typewriter text, voice blips, random radio chatter. Text, characters and voices are in `data/dialogue.json` | `start(id)`, `speaking()`, `skip_or_advance`, `close`, `is_active` |
@@ -310,6 +313,27 @@ from the dock (`battery2` group, `leadacid2_*` parts).
 `radio/fix_reports.gd` records each fix (`record()`); while one is unreported the radio's red ! shows and a click
 plays `report_<fix>`. The answer `reply_<fix>` is queued (`dialogue_box.queue_radio()`, ahead of chatter) the
 next morning for a quick fix (`LOCAL`) and two mornings on for a source fix (`SOURCE`).
+
+## Sound and music
+
+Every sound and music file is `audio/*.ogg`, synthesized from scratch by `pipeline/audio/make_audio.py` (numpy;
+ffmpeg encodes), so nothing needs licensing and any sound can be retuned and rebuilt. Three players use them:
+
+- `ui/ui_sounds.gd` (autoload `UiSounds`): menu and inventory blips, and the radio's squelch (`radio_in` as a
+  transmission starts, `radio_static` as a call comes in and waits).
+- `audio/soundscape.gd` (`main.sounds`): the room. Each loop sits at an object (`SOURCES`) and every frame gets a
+  target volume from the game (`weather.rain()`, `water_filter.running()`, `reef_fixes.aerator`, ...), scaled by
+  where that object is on screen (off to one side it pans and fades; in a close-up it's louder) and eased toward.
+  Each source has its own bus with a panner, sending to SFX; the window's buses share a low-pass that opens with the
+  shutters. Parts call `main.sounds.play(name, group)` for one-shots (shutters, cabinet, sandbag, pull chain,
+  pouring, a fix dropped in the tank, the battery, a salt scoop); `weather.struck` brings thunder and
+  `water_filter.dripped` a drop that rises in pitch as the jerrycan fills. The radio's hiss runs while
+  `dialogue.is_radio_talking()`, and its squelch tail plays when that ends.
+- `audio/music.gd` (`main.music`): on the Music bus. The title loop until `start_game()`, then the cabin pieces
+  one at a time with `GAP_MIN..GAP_MAX` seconds of quiet between; `pendant.gd` calls `night()` on the pull and
+  `morning()` as the lamp comes back on. It dips `DUCK_DB` while the dialogue box is up.
+
+The web build plays sounds without bus effects, so there they don't pan or muffle; their volumes still follow.
 
 ## Dragging items
 

@@ -39,6 +39,7 @@ func toggle() -> void:
 	_heat_from = heat
 	is_open = not is_open
 	_at = now
+	_main.sounds.play("shutters", "shutters", 1.0 if is_open else 0.92)
 	_heat_at = now
 	if is_open:
 		GameState.set_flag("window_opened")

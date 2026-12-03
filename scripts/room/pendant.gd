@@ -27,6 +27,7 @@ var _chain: Array[Node3D] = []          # the chain and its knob, with their res
 var _chain_y: Array[float] = []
 var _pulled_at := -1e9
 var _advanced := true
+var _morning_cued := true             # audio/music.gd's morning sting has played for this night
 
 
 func setup(main: Node, lights: Node3D, materials: Node, room: Node3D) -> void:
@@ -58,7 +59,9 @@ func pull() -> void:
 		return
 	_pulled_at = _main.clock
 	_advanced = false
-	UiSounds.play("tick")
+	_morning_cued = false
+	_main.sounds.play("chain", "pendant")
+	_main.music.night()
 
 
 ## 0..1 how black the screen is (overlay.gd draws it over the room)
@@ -86,6 +89,9 @@ func update() -> void:
 	if not _advanced and t >= BLACK_AT:
 		_advanced = true
 		GameState.advance_day()
+	if not _morning_cued and t >= LIGHT_AT:
+		_morning_cued = true
+		_main.music.morning()
 	var lit := t < DARK_AT or t >= LIGHT_AT
 	if _key:
 		_key.light_energy = _key_energy if lit else 0.0

@@ -267,3 +267,5 @@ func pick_up(group: String, item_id: String, hide := true) -> void:
 		_main.picker.groups[group].visible = false
 	bar.fly(InventoryManager.get_item(item_id), from, _main.clock)
 	GameState.set_flag("took_" + item_id)
+	if item_id == "battery":
+		_main.sounds.play("clunk", group)

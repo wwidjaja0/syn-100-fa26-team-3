@@ -122,7 +122,15 @@ What's in the room so far:
 
 **Menus.** The title screen, the pause / settings menu and the how-to-play page share one look
 (`scripts/ui/menu_draw.gd`, `scripts/ui/how_to_play.gd`). Starting a game opens how to play first; the pause
-menu can open it again. All UI sounds (menus, inventory, map, BACK) are placeholders, synthesised in `scripts/ui/ui_sounds.gd`.
+menu can open it again. UI sounds (menus, inventory, map, BACK) are synthesised in `scripts/ui/ui_sounds.gd`.
+
+**Sound and music.** The room sounds like what's going on in it: rain on the roof and window, muffled with the
+shutters shut, wind and thunder in the storm, water running in through the leak, the purifier's hum and drips into
+the jerrycan, the tank's pump and the aerator's bubbles, the lantern's hiss until it's put out, and the radio's
+squelch and hiss when a call comes in. Each sound pans and swells with where its object is on screen. The music is
+a title theme, two quiet pieces in the cabin with gaps between, and a figure for lights out and the morning. All of
+it is synthesized by `pipeline/audio/make_audio.py` into `audio/` (`scripts/audio/soundscape.gd`, `music.gd`); the
+settings' Music and SFX sliders set their volumes.
 Fullscreen can't switch while the game runs embedded in the editor's Game tab; turn off "Embed Game on Next Play"
 there, or run an exported build.
 

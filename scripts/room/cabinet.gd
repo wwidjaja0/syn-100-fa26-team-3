@@ -32,6 +32,7 @@ func toggle() -> void:
 	_from = value
 	is_open = not is_open
 	_at = _main.clock
+	_main.sounds.play("cabinet_open" if is_open else "cabinet_close", "cabinet")
 
 
 func update() -> void:

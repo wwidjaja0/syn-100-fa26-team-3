@@ -79,7 +79,7 @@ func plug() -> void:
 		return
 	GameState.set_flag("hole_plugged")
 	_hop(0.0)
-	UiSounds.play("pick")
+	_main.sounds.play("sandbag", "sandbags")
 
 
 func _hop(to: float) -> void:

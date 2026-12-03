@@ -13,6 +13,7 @@ naming) are in [`../ASSET_GUIDE.md`](../ASSET_GUIDE.md).
 | Python 3 | 3.10+ | props, maps, mat, UI art |
 | Python packages | `pip install -r pipeline/props/requirements.txt` | **trimesh 4.5.3** (pinned: newer versions drop the `world` root node that the Blender importer needs), numpy, Pillow |
 | Blender | 4.2 | building the room scene and exporting it to glTF |
+| ffmpeg | any with libvorbis | encoding the sounds and music |
 | Godot | 4.7.2 | importing the result |
 
 Run every command from the repo root. Blender always runs headless (`-b`) with `--factory-startup`, so your own
@@ -163,6 +164,20 @@ Turns `pipeline/scene/pixui.py` (the 5x7 font `_G`, the item `ICONS`, the cursor
 `ui/cursor_*.png` and `ui/icon_*.png`. It also copies the microfiche images and the window view into `ui/`, and
 `palette.json` into `assets/`.
 
+### 7b. Sound and music: `pipeline/audio/make_audio.py`
+
+```sh
+python3 pipeline/audio/make_audio.py              # everything (about a minute)
+python3 pipeline/audio/make_audio.py rain drip    # just these
+```
+
+Synthesizes every sound effect and music track into `audio/*.ogg` with numpy, and encodes them with ffmpeg
+(libvorbis), so ffmpeg must be on the PATH. Each sound is one function, named in `SOUNDS`; its docstring says what
+it is. The music is written out note by note in `title_theme()`, `cabin_a()`, `cabin_b()`, `night()` and
+`morning()`. Loops are made circular (frequency-domain noise, events wrapped round the end, reverb as a circular
+convolution), so they repeat without a seam. Loops are levelled to the same loudness and one-shots to the same
+peak; the mix itself is the volumes in `scripts/audio/soundscape.gd` and `music.gd`.
+
 ### 8. (Rarely) the main scene: `pipeline/godot/make_main_scene.py`
 
 ```sh
@@ -185,6 +200,7 @@ blender -b --factory-startup pipeline/scene/climate_shelter_story.blend --python
 python3 pipeline/scene/make_fiche.py
 python3 pipeline/scene/make_window_view.py
 python3 pipeline/godot/make_ui_assets.py
+python3 pipeline/audio/make_audio.py
 ```
 
 You only need the steps after the one you changed, for example:
@@ -194,7 +210,8 @@ You only need the steps after the one you changed, for example:
 - groups or start-hidden parts: `export_glb.py` only;
 - stations: `make_fiche.py`, then `make_ui_assets.py`;
 - the view out of the window: `make_window_view.py`, then `make_ui_assets.py`;
-- font, icons, cursors: `make_ui_assets.py` only.
+- font, icons, cursors: `make_ui_assets.py` only;
+- a sound or the music: `make_audio.py` only.
 
 Then open Godot so it re-imports the changed files.
 
