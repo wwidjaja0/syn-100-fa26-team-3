@@ -162,6 +162,11 @@ func speaking() -> String:
 	return line_who[current_line_idx]
 
 
+## letters per syllable for a character's voice ("every", else VOICE_EVERY)
+func _voice_every(who: String) -> int:
+	return maxi(int(_characters.get(who, {}).get("voice", {}).get("every", VOICE_EVERY)), 1)
+
+
 ## letters and digits make a voice blip; spaces and punctuation are silent, as in Undertale
 func _voiced(ch: String) -> bool:
 	var c := ch.unicode_at(0)
@@ -397,7 +402,13 @@ func update(clock: float, step: float) -> void:
 				var ch := current_text[i]
 				if _voiced(ch):
 					_sound_counter += 1
-					if _sound_counter % 2 == 0:
+					var who: String = line_who[current_line_idx] if current_line_idx < line_who.size() else PLAYER
+					if who != PLAYER and UiSounds.has_voice(who):
+						# the stations talk in their own voices (data/dialogue.json), a syllable every few letters
+						if _sound_counter % _voice_every(who) == 1 or _voice_every(who) == 1:
+							UiSounds.speak(who)
+							_mouth_until = clock + MOUTH_FRAMES * 2.0
+					elif _sound_counter % 2 == 0:
 						UiSounds.play("type_radio" if style == "radio" else "type_mono")
 						_mouth_until = clock + MOUTH_FRAMES
 				if ch in [".", ",", "!", "?", ":", "-"]:

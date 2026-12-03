@@ -7,6 +7,7 @@ extends Node
 ##     godot --path . -- --demo screens --menus    # the title screen, how to play, settings, pause
 ##     godot --path . -- --demo screens --dialogue # the dialogue box: portraits, speakers, mid-line
 ##     godot --path . -- --demo screens --intro    # the opening: two shots of each of its beats
+##     godot --path . -- --demo screens --voices   # each radio station saying a line -> voice_<id>.wav
 ##
 ## Add --rendering-driver opengl3 (before --) to check the Compatibility renderer the web build uses.
 ## Compare the screenshots before and after a change to catch regressions.
@@ -24,6 +25,9 @@ func start_if_asked(main: Node) -> void:
 	main.skip_intro_help = true          # the walkthrough and the menu shots start without the how-to card
 	if args.has("--menus"):
 		_menus(args[i + 1] if i + 1 < args.size() else "user://shots")
+		return
+	if args.has("--voices"):
+		_voice_samples(args[i + 1] if i + 1 < args.size() else "user://shots")
 		return
 	if args.has("--intro"):
 		_intro(args[i + 1] if i + 1 < args.size() else "user://shots")
@@ -108,6 +112,47 @@ func _intro(out: String) -> void:
 		if _main.ui.dialogue.is_active() and _main.ui.dialogue.current_line_idx == 0 and _main.ui.dialogue.line_typed():
 			_main.ui.dialogue.skip_or_advance()
 	await _shot_now(out, "intro_cabin")
+	get_tree().quit()
+
+
+## each station's voice saying the first line of its call, timed as the dialogue box types it
+## (CHARS_PER_FRAME at 24 fps, the punctuation pauses, a syllable every "every" letters, each cut
+## off by the next), mixed into a WAV to listen to
+func _voice_samples(out: String) -> void:
+	DirAccess.make_dir_recursive_absolute(out)
+	var box = _main.ui.dialogue
+	for who: String in ["surfer", "london"]:
+		var call: Dictionary = box._radio_chatter_pool.filter(func(e): return e.get("character", "") == who)[0]
+		var text: String = str(call.lines[0]) if not call.lines[0] is Dictionary else call.lines[0].text
+		var rate := 22050
+		var mix := PackedFloat32Array()
+		mix.resize(int(rate * (text.length() / 32.0 + 4.0)))
+		var t := 0.3
+		var n := 0
+		var every: int = box._voice_every(who)
+		for ch in text:
+			if box._voiced(ch):
+				n += 1
+				if n % every == 1 or every == 1:
+					var wav: AudioStreamWAV = UiSounds._voices[who].pick_random()
+					var at := int(t * rate)
+					var samples := wav.data.size() / 2
+					for k in samples:
+						if at + k < mix.size():
+							mix[at + k] = wav.data.decode_s16(k * 2) / 32767.0
+			t += 1.0 / (box.CHARS_PER_FRAME * 24.0)
+			if ch in [".", ",", "!", "?", ":", "-"]:
+				t += box.PUNCTUATION_PAUSE / 24.0
+		var data := PackedByteArray()
+		data.resize(mix.size() * 2)
+		for k in mix.size():
+			data.encode_s16(k * 2, int(clampf(mix[k], -1.0, 1.0) * 32767.0))
+		var wav := AudioStreamWAV.new()
+		wav.format = AudioStreamWAV.FORMAT_16_BITS
+		wav.mix_rate = rate
+		wav.data = data
+		wav.save_to_wav(out.path_join("voice_%s.wav" % who))
+		print("demo voice %s: %s" % [who, text])
 	get_tree().quit()
 
 

@@ -1,5 +1,5 @@
 {
-  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); a monologue's optional 'look' names the room object each line is about, and the camera pans to it (room_camera.gd); intro_story plays over the intro's scenes (scripts/intro/intro.gd: a line per beat, some beats silent), intro_wake once the player is in the cabin; story_cues holds the objective texts for the cues to come. A radio entry's 'station' (an id in data/stations.json) marks that station on the microfiche when the call plays.",
+  "_note": "Dialogue for internal monologue and radio calls (Project Rebirth). Text uses the pixel font character set: A-Z 0-9 . , ' - : ? ! ( ) / + = % (no double quotes, semicolons or long dashes). San Diego (mission1_call) brings the reef's heat, London (mission2_call) its oxygen; their reply_<fix> answers come from radio/fix_reports.gd. tutorial_cabinet_opened, tutorial_workbench and tutorial_world_map play the first time each is opened (room/interactions.gd), tutorial_complete once all five tutorial stops are done (main.gd); a monologue's optional 'look' names the room object each line is about, and the camera pans to it (room_camera.gd); intro_story plays over the intro's scenes (scripts/intro/intro.gd: a line per beat, some beats silent), intro_wake once the player is in the cabin; story_cues holds the objective texts for the cues to come. Characters' voices are ui_sounds.gd add_voice() settings (the stations speak in formant babble: London deep and measured, San Diego high with surfer uptalk). A radio entry's 'station' (an id in data/stations.json) marks that station on the microfiche when the call plays.",
   "_characters_note": "Who can speak. 'character' on an entry says who speaks its lines (default: you); a line can also be {\"who\": id, \"text\": ...}. 'voice' is the Undertale-style blip standing in for voice acting (see UiSounds.add_voice); 'every' is letters per blip. 'portrait' (optional) is a PNG strip of idle | talking | blinking frames; without one, scripts/ui/portraits.gd draws a placeholder.",
   "characters": {
     "you": {
@@ -8,11 +8,41 @@
     },
     "surfer": {
       "name": "SAN DIEGO",
-      "voice": {"wave": "square", "duty": 0.5, "pitch": 262, "jitter": 3, "length": 0.05, "noise": 0.12, "crush": 3, "loudness": 0.16}
+      "voice": {
+        "wave": "formant",
+        "pitch": 255,
+        "jitter": 3,
+        "vowels": ["u", "a", "ae", "e", "o"],
+        "formants": 1.22,
+        "glide": 4.5,
+        "vibrato": 0.35,
+        "breath": 0.1,
+        "consonant": 0.3,
+        "length": 0.12,
+        "every": 4,
+        "radio": true,
+        "grit": 3.0,
+        "loudness": 0.3
+      }
     },
     "london": {
       "name": "LONDON",
-      "voice": {"wave": "square", "duty": 0.25, "pitch": 196, "jitter": 1, "length": 0.045, "noise": 0.12, "crush": 3, "loudness": 0.16}
+      "voice": {
+        "wave": "formant",
+        "pitch": 108,
+        "jitter": 2,
+        "vowels": ["o", "a", "uh", "er", "e"],
+        "formants": 0.9,
+        "glide": -3,
+        "vibrato": 0.15,
+        "breath": 0.04,
+        "consonant": 0.35,
+        "length": 0.18,
+        "every": 6,
+        "radio": true,
+        "grit": 1.3,
+        "loudness": 0.34
+      }
     }
   },
   "dialogues": {
