@@ -90,7 +90,7 @@ order every frame, and routes input. Each part is one file with one job.
 | `ui/pixel_draw.gd` | Drawing helpers: pixel text, frames, rings, palette colours | static functions, `W`, `H`, `INK`, `WHITE` |
 | `ui/microfiche/microfiche_panel.gd` | The map panel: layout, mouse, marks, station cards | `update`, `press`, `release`, `wheel`, `draw` |
 | `ui/microfiche/microfiche_map.gd` | The map sheets, zoom levels and lat/lon maths (no drawing) | `zoom_by`, `center_on`, `sheet_latlon`, `area_at_latlon` |
-| `dev/debug_menu.gd` | The F9 menu | `commands()`, `ENABLED` |
+| `dev/debug_menu.gd` | The F9 menu: seven pages of commands and a live readout | `_page_commands()`, `_readout()`, `ENABLED` |
 | `dev/demo.gd` | Scripted walkthrough that saves screenshots (`--demo`) | `STEPS` |
 
 Parts reach each other through `main`: each one gets `main` in its `setup()` and reads, for example,

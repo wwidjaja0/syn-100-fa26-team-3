@@ -160,6 +160,12 @@ func pick(name: String) -> String:
 	return options[_rng.randi() % options.size()]
 
 
+## a lightning strike now (the F9 menu): the flash, and the thunder after it
+func strike() -> void:
+	_flash_at = _main.clock
+	struck.emit()
+
+
 ## per frame, from main.gd. delta in seconds; clock in 24 fps frames.
 func update(delta: float, clock: float) -> void:
 	_since += delta

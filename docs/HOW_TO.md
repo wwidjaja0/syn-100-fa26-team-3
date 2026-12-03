@@ -105,7 +105,7 @@ Stations live in `data/stations.json` (the current ones are placeholders):
 
 To reach a station from game code (the radio, once it's built), call `GameState.contact_station("vk2_sydney")`. This
 marks it on the map, prints its area and emits `station_contacted`. To print any area without a station, call
-`GameState.reveal(lat, lon, radius_deg)`. In-game, F9 → 1 contacts the next station, for testing.
+`GameState.reveal(lat, lon, radius_deg)`. In-game, F9's RADIO page contacts the next station, for testing.
 
 ## Record story progress
 
@@ -194,7 +194,7 @@ path clear of the pendant lamp (see the asset guide).
 3. To react to it being made, check the flag `crafted_<id>` (`GameState.flag("crafted_cig")`) or connect to
    `main.workbench.crafted`.
 
-F9 → 5 (give all items) fills the bar with recipe ingredients first, for testing.
+F9's ITEMS page gives all items (recipe ingredients first) or any single one, for testing.
 
 ## Add a part slot to the radio
 
@@ -226,20 +226,26 @@ Crafting is built this way: `scripts/crafting/crafting.gd` (`main.workbench`) ru
 In `scripts/room/weather.gd`, copy a preset in `PRESETS` (every key is needed; colours are linear) and add its
 name to `CYCLE`, where it should come in the rotation. Sky, haze, land light, the marine layer, rain and lightning
 are all preset values; anything new the window should draw goes in `toon.gdshader`'s `window_view_col()` as another
-`w_*` uniform, set in `weather.gd`'s `_apply()`. Check it with the demo's weather shots (`6x_weather_*`), or F9 then
-W in the game.
+`w_*` uniform, set in `weather.gd`'s `_apply()`. Check it with the demo's weather shots (`6x_weather_*`), or F9's
+WORLD page in the game.
 
 ## Add a debug menu command
 
-In `scripts/dev/debug_menu.gd`, add a line to `commands()`:
+In `scripts/dev/debug_menu.gd`, add a line to the right page's list in `_page_commands()` (STORY, RADIO, REEF, FISH,
+ITEMS, WORLD or SOUND):
 
 ```gdscript
-["0", "FIX THE RADIO", func(): GameState.set_flag("radio_fixed"); say("RADIO FIXED")],
+["FIX THE RADIO", func(): GameState.set_flag("radio_fixed"); say("RADIO FIXED")],
 ```
 
-Keys 1–9 then 0 run the lines in order, so the key shown must match the line's position. There are ten keys and all
-ten are taken, so to add a command, replace one or make the "CLOSE THIS MENU" line (Esc does the same) yours. `say()` shows a feedback line for
-3 seconds. Set `ENABLED := false` to remove the menu from a release.
+Keys are given out in order (1-9, 0, then Q W E R T Y U I O P), so a page holds up to 20 lines. `say()` shows a
+feedback line for 3 seconds. A label can change with the state (it's rebuilt each frame), e.g. "PLUG THE LEAK" /
+"REOPEN THE LEAK". Something new worth watching goes in `_readout()`, the right-hand column. A new page is a name in
+`PAGES` and a `match` branch.
+
+Check every command still runs with `godot --path . -- --demo screens --debug-all` (it presses each one and prints
+what it said; look for script errors), and the layout with `--debug` (a shot of each page).
+Set `ENABLED := false` to remove the menu from a release.
 
 ## Point the camera at what a monologue is about
 
