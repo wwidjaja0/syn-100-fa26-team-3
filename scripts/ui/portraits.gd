@@ -6,50 +6,90 @@ extends RefCounted
 ## art, give the character a "portrait" path in data/dialogue.json: a PNG strip of three square
 ## frames, left to right idle, talking (mouth open), blinking. The pixel map is then ignored.
 ##
-## Every portrait has four frames:
-##   idle    the map as drawn
-##   talk    "talk" recolours some keys (an open mouth, a lit lamp) while its voice blips
-##   blink   "blink" recolours the eyes, for a few frames now and then
-##   dim     idle, darkened: whoever isn't speaking
+## Every portrait has resting + inhale ("_b") frames for idle, talking, and blinking, plus dim:
+##   idle / idle_b    resting and subtle inhale pose (cycles continuously while active)
+##   talk / talk_b    "talk" recolours some keys (an open mouth, a lit lamp) while its voice blips
+##   blink / blink_b  "blink" recolours the eyes, for a few frames now and then
+##   dim              idle, darkened: whoever isn't speaking
 
 const Px := preload("res://scripts/ui/pixel_draw.gd")
 const SIZE := 28
 const DIM := 0.55                       # how bright the listener's portrait is
 
 const MAPS := {
-	# the player: a blank person silhouette with a small o_o face, so anyone can see themselves
-	# in it. One eye sits a pixel higher and the mouth tilts. No talk or blink frames.
+	# the player: a gender-neutral hooded coastal researcher in warm cabin light, so anyone can
+	# see themselves in it. Neutral expression with continuous breathing, blinking, and talking.
 	"you": {
-		"colors": {".": Color8(64, 45, 50), "f": Color8(14, 5, 5), "r": Color8(32, 30, 33), "e": Color8(249, 228, 177)},
+		"colors": {
+			".": Color8(27, 17, 18), ",": Color8(64, 45, 50), ":": Color8(21, 40, 53),
+			"k": Color8(14, 5, 5), "x": Color8(14, 5, 5), "o": Color8(14, 5, 5),
+			"h": Color8(23, 62, 79), "H": Color8(30, 80, 102), "P": Color8(69, 104, 121),
+			"d": Color8(23, 53, 71), "a": Color8(239, 180, 94), "w": Color8(170, 97, 52),
+			"u": Color8(86, 44, 29), "c": Color8(32, 30, 33), "C": Color8(69, 63, 76),
+			"e": Color8(249, 228, 177), "E": Color8(240, 205, 143), "b": Color8(126, 86, 78),
+			"m": Color8(181, 127, 109), "n": Color8(126, 86, 78),
+		},
+		"talk": {"o": "u"},
+		"blink": {"e": "k", "E": "b", "x": "b"},
 		"rows": [
-			"............................",
-			"............................",
-			"............................",
-			"............rrrr............",
-			"..........rrffffrr..........",
-			".........rffffffffr.........",
-			".........rffffffffr.........",
-			"........rffffffffffr........",
-			"........rffefffffffr........",
-			"........rfffffffeffr........",
-			"........rffffffffffr........",
-			"........rffffffefffr........",
-			"........rffffeeffffr........",
-			".........rffffffffr.........",
-			".........rffffffffr.........",
-			"..........rffffffr..........",
-			"...........rffffr...........",
-			"...........rffffr...........",
-			"...........rffffr...........",
-			".......rrrrffffffrrrr.......",
-			".....rrffffffffffffffrr.....",
-			"....rffffffffffffffffffr....",
-			"..rrffffffffffffffffffffrr..",
-			".rffffffffffffffffffffffffr.",
-			".rffffffffffffffffffffffffr.",
-			".rffffffffffffffffffffffffr.",
-			".rffffffffffffffffffffffffr.",
-			".rffffffffffffffffffffffffr.",
+			",,,......................:::",
+			",,........................::",
+			"..........kkkkkkkk..........",
+			"........kkwaPPHHhhkk........",
+			".......kwaPPHHHhhhhdk.......",
+			"......kwaPHHhhhhhhhddk......",
+			".....kwaPHkkkkkkkkhhddk.....",
+			".....kwPHkkkkkkkkkkhddk.....",
+			".....kwPhkkkkkkkkkkhddk.....",
+			".....kwPhkkekkkkekkhddk.....",
+			".....kwPhkxEkkkkExkhddk.....",
+			".....kwPhkkkkkkkkkkhddk.....",
+			".....kddhkkkkkkkkkkhddk.....",
+			"......kdhkkknmmnkkkhdk......",
+			"......kddhkkkookkkhddk......",
+			".......kdkCCCCCCCCkdk.......",
+			".....kkwdkCccccccCkddkk.....",
+			"....kwaPHkCccccccCkhhddk....",
+			"...kwaPPHhkcckkcckhhhdddk...",
+			"..kwaPPHHHHHhakhhhhhhhdddk..",
+			".kwaPPHHHHHhhkkhhhhhhhhdddk.",
+			".kwPPHHHHHHhhkkhhhhhhhhdddk.",
+			".kwPHHHHHHHhhakhhhhhhhhdddk.",
+			".kdPHHHHHHHhhkkhhhhhhhhdddk.",
+			".kdHHHHHHHHhhkkhhhhhhhhdddk.",
+			".kddHHHHHHHhhakhhhhhhhhdddk.",
+			".kddHHHHHHHhhkkhhhhhhhhdddk.",
+			".kddHHHHHHHhhkkhhhhhhhhdddk.",
+		],
+		"breathe_rows": [
+			",,,......................:::",
+			",,........................::",
+			"..........kkkkkkkk..........",
+			"........kkwaPPHHhhkk........",
+			".......kwaPPHHHhhhhdk.......",
+			"......kwaPHHhhhhhhhddk......",
+			".....kwaPHkkkkkkkkhhddk.....",
+			".....kwPHkkkkkkkkkkhddk.....",
+			".....kwPhkkkkkkkkkkhddk.....",
+			".....kwPhkkekkkkekkhddk.....",
+			".....kwPhkxEkkkkExkhddk.....",
+			".....kwPhkkkkkkkkkkhddk.....",
+			".....kddhkkkkkkkkkkhddk.....",
+			"......kdhkkknmmnkkkhdk......",
+			"......kddhkkkookkkhddk......",
+			".....kkwdkCCCCCCCCkddkk.....",
+			"....kwaPHkCccccccCkhhddk....",
+			"...kwaPPHkCcckkccCkhhdddk...",
+			"..kwaPPHHHkcckkcckhhhddddk..",
+			".kwaPPHHHHHhhakhhhhhhhhdddk.",
+			".kwaPPHHHHHhhkkhhhhhhhhdddk.",
+			".kwPPHHHHHHhhkkhhhhhhhhdddk.",
+			".kwPHHHHHHHhhakhhhhhhhhdddk.",
+			".kdPHHHHHHHhhkkhhhhhhhhdddk.",
+			".kdHHHHHHHHhhkkhhhhhhhhdddk.",
+			".kddHHHHHHHhhakhhhhhhhhdddk.",
+			".kddHHHHHHHhhkkhhhhhhhhdddk.",
+			".kddHHHHHHHhhkkhhhhhhhhdddk.",
 		],
 	},
 	"aqua_dispatch": {
@@ -130,7 +170,7 @@ const MAPS := {
 }
 
 
-## {"idle", "talk", "blink", "dim"} -> Texture2D for a character, or {} if it has no portrait.
+## {"idle", "idle_b", "talk", "talk_b", "blink", "blink_b", "dim"} -> Texture2D, or {} if none.
 ## image_path, if not "", is a PNG strip of idle | talk | blink frames that replaces the pixel map.
 static func build(id: String, image_path: String, palette: Array) -> Dictionary:
 	if image_path != "" and ResourceLoader.exists(image_path):
@@ -141,10 +181,19 @@ static func build(id: String, image_path: String, palette: Array) -> Dictionary:
 	var snapped := {}
 	for key: String in m.colors:
 		snapped[key] = Px.palette_color(palette, m.colors[key])
+	var talk_swap: Dictionary = m.get("talk", {})
+	var blink_swap: Dictionary = m.get("blink", {})
+	var idle := _from_map(m.rows, snapped, {})
+	var talk := _from_map(m.rows, snapped, talk_swap)
+	var blink := _from_map(m.rows, snapped, blink_swap)
+	var has_breathe: bool = m.has("breathe_rows")
 	return {
-		"idle": _from_map(m.rows, snapped, {}),
-		"talk": _from_map(m.rows, snapped, m.get("talk", {})),
-		"blink": _from_map(m.rows, snapped, m.get("blink", {})),
+		"idle": idle,
+		"idle_b": _from_map(m.breathe_rows, snapped, {}) if has_breathe else idle,
+		"talk": talk,
+		"talk_b": _from_map(m.breathe_rows, snapped, talk_swap) if has_breathe else talk,
+		"blink": blink,
+		"blink_b": _from_map(m.breathe_rows, snapped, blink_swap) if has_breathe else blink,
 		"dim": _dimmed(_image_from_map(m.rows, snapped, {}), palette),
 	}
 
@@ -184,9 +233,15 @@ static func _from_strip(strip: Image, palette: Array) -> Dictionary:
 	for i in 3:
 		var x := mini(i * s, strip.get_width() - s)    # a short strip repeats its last frame
 		frames.append(strip.get_region(Rect2i(x, 0, s, s)))
+	var idle := ImageTexture.create_from_image(frames[0])
+	var talk := ImageTexture.create_from_image(frames[1])
+	var blink := ImageTexture.create_from_image(frames[2])
 	return {
-		"idle": ImageTexture.create_from_image(frames[0]),
-		"talk": ImageTexture.create_from_image(frames[1]),
-		"blink": ImageTexture.create_from_image(frames[2]),
+		"idle": idle,
+		"idle_b": idle,
+		"talk": talk,
+		"talk_b": talk,
+		"blink": blink,
+		"blink_b": blink,
 		"dim": _dimmed(frames[0], palette),
 	}

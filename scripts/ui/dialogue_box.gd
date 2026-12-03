@@ -33,6 +33,7 @@ const VOICE_EVERY := 2                  # a blip every this many letters, unless
 const MOUTH_FRAMES := 2.0               # how long a blip holds the mouth open
 const BLINK_EVERY := 84.0               # frames between a speaker's blinks
 const BLINK_FRAMES := 3.0
+const BREATHE_HALF := 18.0              # frames per inhale/exhale half-cycle (~1.5s full breath)
 const SCANLINE_EVERY := 4               # a transmission's portrait: one dark row in this many
 
 const CHARS_PER_FRAME := 1.35            # ~32 characters per second at 24 fps
@@ -498,9 +499,13 @@ func _draw_portrait(r: Rect2, id: String, now: float, opened: bool, accent: Colo
 	if not frames.is_empty():
 		var tex: Texture2D = frames.dim
 		if talking:
-			tex = frames.talk if now < _mouth_until else frames.idle
-			if fmod(now + id.hash() % 40, BLINK_EVERY) < BLINK_FRAMES:
-				tex = frames.blink
+			var inhale := fmod(now + float(absi(id.hash()) % 30), BREATHE_HALF * 2.0) >= BREATHE_HALF
+			if fmod(now + float(absi(id.hash()) % 40), BLINK_EVERY) < BLINK_FRAMES:
+				tex = frames.blink_b if inhale else frames.blink
+			elif now < _mouth_until:
+				tex = frames.talk_b if inhale else frames.talk
+			else:
+				tex = frames.idle_b if inhale else frames.idle
 		_overlay.draw_texture_rect(tex, art, false)
 		if style == "radio" and id != PLAYER:
 			for row in range(0, int(size.y), SCANLINE_EVERY):
