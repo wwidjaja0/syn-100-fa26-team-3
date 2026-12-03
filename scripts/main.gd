@@ -213,9 +213,11 @@ func _ready() -> void:
 	_add(tank_view, "TankView")
 	tank_view.setup()
 	tank_view.entered.connect(interactions.inspect_tank)
+	crafting.entered.connect(interactions.inspect_workbench)
 	cabinet_view = CabinetView.new()
 	_add(cabinet_view, "CabinetView")
 	cabinet_view.setup(self, camera)
+	cabinet_view.entered.connect(interactions.inspect_cabinet)
 	supplies = Supplies.new()
 	_add(supplies, "Supplies")
 	supplies.setup(self)
@@ -482,7 +484,12 @@ func _check_dialogue_triggers() -> void:
 			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
 		ui.dialogue.start("leak_noticed")
 
-	# 3. Room scan tracking: visiting left wall and right wall
+	# 3. The tutorial's wrap-up, once every stop is done and the player is back in the room
+	if not GameState.flag("dlg_tutorial_complete_seen") and interactions.tutorial_done() \
+			and not ui.dialogue.is_active() and ui.panel == "" and active_view() == null:
+		ui.dialogue.start("tutorial_complete")
+
+	# 4. Room scan tracking: visiting left wall and right wall
 	if not radio_hint_triggered:
 		if room_camera.x <= room_camera.CAM_MIN + 0.6:
 			scanned_left = true

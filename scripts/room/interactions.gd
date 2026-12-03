@@ -112,6 +112,7 @@ func click(group: String) -> void:
 		"microfiche":
 			_main.ui.open_panel("fiche", clock)
 			GameState.set_flag("fiche_seen")
+			say("tutorial_world_map")            # once only; it plays over the open map
 		"radio":
 			if not GameState.flag("radio_fixed"):
 				_main.radio_view.enter(clock)    # main.gd calls inspect_broken_radio() once it settles
@@ -213,11 +214,33 @@ func inspect_broken_radio() -> void:
 ## the tank close-up has settled: the first time, the player's thoughts on the reef and then on its
 ## readings (both once-only dialogues, so later visits go straight to the panel)
 func inspect_tank() -> void:
+	GameState.set_flag("seen_tank")
 	say("inspect_tank")
 	then_after_dialogue(func():
 		say("inspect_tank_gauges")
 		if _main.reef_fixes.kelp_here():
 			then_after_dialogue(say.bind("inspect_kelp")))
+
+
+## the cabinet close-up has settled: the first time, the tutorial's thoughts on the supplies
+func inspect_cabinet() -> void:
+	GameState.set_flag("seen_cabinet")
+	say("tutorial_cabinet_opened")
+
+
+## the workbench close-up has settled: the first time, the tutorial's thoughts on crafting
+func inspect_workbench() -> void:
+	GameState.set_flag("seen_workbench")
+	say("tutorial_workbench")
+
+
+## every stop on the tutorial is done: the cabinet, the fixed radio, the workbench, the tank and
+## the map (main.gd plays "tutorial_complete" once this is true and nothing else is showing)
+func tutorial_done() -> bool:
+	for f in ["seen_cabinet", "radio_fixed", "seen_workbench", "seen_tank", "fiche_seen"]:
+		if not GameState.flag(f):
+			return false
+	return true
 
 
 ## start a monologue from data/dialogue.json, unless the scripted demo is running
