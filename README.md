@@ -10,6 +10,7 @@ runs in the browser (see "Play in the browser").
 |---|---|
 | Play it or run it from the editor | [Quick start](#quick-start) and [Controls](#controls) below |
 | Every problem and its fix, printable (spoilers) | [`docs/FIX_GUIDE.pdf`](docs/FIX_GUIDE.pdf), built by `pipeline/docs/make_fix_guide.py` (needs reportlab) |
+| A website background: the intro's places round the cabin | `pipeline/docs/make_collage.py` (needs Pillow) on the demo's `--plates` frames; see the script's top |
 | Understand how the game code fits together | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Add something: an interactable object, an item, a station, a prop, a close-up view | [`docs/HOW_TO.md`](docs/HOW_TO.md) |
 | Make art, props or UI graphics | [`ASSET_GUIDE.md`](ASSET_GUIDE.md) (the look's rules and hard numbers) |

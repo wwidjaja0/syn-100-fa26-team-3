@@ -10,6 +10,7 @@ extends Node
 ##     godot --path . -- --demo screens --voices   # each radio station saying a line -> voice_<id>.wav
 ##     godot --path . -- --demo screens --debug    # every page of the F9 menu
 ##     godot --path . -- --demo screens --debug-all  # presses every F9 command once (look for errors)
+##     godot --path . -- --demo screens --plates   # the intro's scenes and the cabin with no UI (art, posters)
 ##
 ## Add --rendering-driver opengl3 (before --) to check the Compatibility renderer the web build uses.
 ## Compare the screenshots before and after a change to catch regressions.
@@ -33,6 +34,9 @@ func start_if_asked(main: Node) -> void:
 		return
 	if args.has("--intro"):
 		_intro(args[i + 1] if i + 1 < args.size() else "user://shots")
+		return
+	if args.has("--plates"):
+		_plates(args[i + 1] if i + 1 < args.size() else "user://shots")
 		return
 	main.start_menu.active = false       # the walkthrough starts in the room, past the title screen
 	main.start_menu.visible = false
@@ -166,6 +170,47 @@ func _voice_samples(out: String) -> void:
 		wav.data = data
 		wav.save_to_wav(out.path_join("voice_%s.wav" % who))
 		print("demo voice %s: %s" % [who, text])
+	get_tree().quit()
+
+
+## clean frames for art: every intro beat (early and late in its glide) and the cabin, with the palette
+## shader on but no UI (no letterbox, dialogue, cursor or HUD)
+func _plates(out: String) -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS          # the how-to card pauses the tree
+	DirAccess.make_dir_recursive_absolute(out)
+	FileAccess.open(out.path_join(".gdignore"), FileAccess.WRITE)
+	_main.start_menu.active = false
+	_main.start_menu.visible = false
+	_main.pause_menu.pause_button_enabled = true
+	_main.skip_intro_help = false
+	_main.start_game()
+	_main.get_node("UI").visible = false
+	_main.cursor_override = Vector2(-50, -50)
+	var intro = _main.intro
+	var shot := -1
+	var stage := 0
+	while intro.playing:
+		await get_tree().process_frame
+		if intro._beat != shot and intro._beat_t >= 1.3 and intro.fade < 0.05:
+			shot = intro._beat
+			stage = 0
+			await _shot_now(out, "plate_%02d_a" % shot)
+		elif intro._beat == shot and stage == 0 and intro._beat_t >= 3.5 and intro.fade < 0.05:
+			stage = 1
+			await _shot_now(out, "plate_%02d_b" % shot)
+		elif intro._beat == shot and stage == 1 and intro._beat_t >= 6.0 and intro.fade < 0.05:
+			stage = 2
+			await _shot_now(out, "plate_%02d_c" % shot)
+	_main.pause_menu.resume()
+	_main.suppress_auto_dialogue = true
+	_main.ui.dialogue.close()
+	for x: float in [_main.room_camera._x_right, 0.0, _main.room_camera.CAM_MIN + 0.4]:
+		_main.room_camera.x = x
+		_main.room_camera.velocity = 0.0
+		await _wait(40.0)
+		_main.ui.dialogue.close()
+		await _wait(4.0)
+		await _shot_now(out, "plate_cabin_%+.1f" % x)
 	get_tree().quit()
 
 
